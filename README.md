@@ -49,5 +49,6 @@ The track, car and preset menus fill in automatically from the laps, so adding a
 | `records.html` | Fastest clean lap on each track, plus the best time in each car |
 | `racers.html` | Every racer; `racers.html?r=TAG` shows that racer's PBs and recent laps |
 | `assets/style.css` | Black & yellow theme (colors are at the top of the file) |
+| `assets/logo.png`, `assets/favicon.png` | Brashear Bulls logo (header and browser tab) |
 | `assets/app.js` | Reads the CSV and builds the pages |
 | `data/lap-times.csv` | Your lap data (starts with sample laps; replace it) |
