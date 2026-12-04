@@ -1,9 +1,28 @@
-Date,Student ID,Track ID,Car ID,Setting ID,Min,Sec,Clean Lap,Lap Time,Total Sec,Racer,Track,Car,Setting,Notes
-12/1/2026,S001,T12,C01,P1,2,12.481,TRUE,2:12.481,132.481,Sample-Racer-A,Monza,Mazda MX-5 Cup,Rookie,Sample lap
-12/1/2026,S002,T12,C01,P1,2,9.877,TRUE,2:09.877,129.877,Sample-Racer-B,Monza,Mazda MX-5 Cup,Rookie,Sample lap
-12/2/2026,S003,T12,C01,P1,2,15.302,TRUE,2:15.302,135.302,Sample-Racer-C,Monza,Mazda MX-5 Cup,Rookie,Sample lap
-12/2/2026,S001,T12,C01,P1,2,8.913,TRUE,2:08.913,128.913,Sample-Racer-A,Monza,Mazda MX-5 Cup,Rookie,Sample lap
-12/3/2026,S002,T12,C01,P1,2,7.660,FALSE,2:07.660,127.660,Sample-Racer-B,Monza,Mazda MX-5 Cup,Rookie,"Sample lap: cut a corner, doesn't count"
-12/3/2026,S003,T01,C02,P1,1,34.215,TRUE,1:34.215,94.215,Sample-Racer-C,Magione,Abarth 500 EsseEsse,Rookie,Sample lap
-12/3/2026,S001,T01,C02,P1,1,32.904,TRUE,1:32.904,92.904,Sample-Racer-A,Magione,Abarth 500 EsseEsse,Rookie,Sample lap
-12/4/2026,S002,T12,C01,P2,2,6.995,TRUE,2:06.995,126.995,Sample-Racer-B,Monza,Mazda MX-5 Cup,Intermediate,Sample lap
+Date,Student,Track ID,Car ID,Setting ID,Min,Sec,Clean Lap,Lap Time,Total Sec,Racer,Track,Car,Setting,Notes
+12/4/2026,Francisco F,T02,C13,P1,1,13.220,TRUE,1:13.220,73.220,Francisco F,Vallelunga - Club,Mazda Miata NA '90,Rookie,
+12/4/2026,Jaron W,T02,C13,P1,1,19.571,TRUE,1:19.571,79.571,Jaron W,Vallelunga - Club,Mazda Miata NA '90,Rookie,
+12/4/2026,Niya G,T02,C13,P1,1,26.640,TRUE,1:26.640,86.640,Niya G,Vallelunga - Club,Mazda Miata NA '90,Rookie,
+12/4/2026,Tristan C,T02,C13,P1,1,24.678,TRUE,1:24.678,84.678,Tristan C,Vallelunga - Club,Mazda Miata NA '90,Rookie,
+12/4/2026,Carmello C,T02,C13,P1,1,11.651,TRUE,1:11.651,71.651,Carmello C,Vallelunga - Club,Mazda Miata NA '90,Rookie,
+12/4/2026,Mark M,T02,C13,P1,2,17.000,TRUE,2:17.000,137.000,Mark M,Vallelunga - Club,Mazda Miata NA '90,Rookie,
+12/4/2026,Toussaint K,T02,C13,P1,1,47.000,TRUE,1:47.000,107.000,Toussaint K,Vallelunga - Club,Mazda Miata NA '90,Rookie,
+12/4/2026,Mr. Muro,T02,C13,P1,1,25.764,TRUE,1:25.764,85.764,Mr. Muro,Vallelunga - Club,Mazda Miata NA '90,Rookie,
+12/4/2026,Lillian G,T02,C13,P1,1,26.869,TRUE,1:26.869,86.869,Lillian G,Vallelunga - Club,Mazda Miata NA '90,Rookie,
+12/4/2026,Adam H,T02,C13,P1,1,20.019,TRUE,1:20.019,80.019,Adam H,Vallelunga - Club,Mazda Miata NA '90,Rookie,
+12/4/2026,Edwin G,T02,C13,P1,1,27.000,TRUE,1:27.000,87.000,Edwin G,Vallelunga - Club,Mazda Miata NA '90,Rookie,
+12/4/2026,Wayman T,T02,C13,P1,1,25.105,TRUE,1:25.105,85.105,Wayman T,Vallelunga - Club,Mazda Miata NA '90,Rookie,
+12/4/2026,Xavior B,T02,C13,P1,1,29.563,TRUE,1:29.563,89.563,Xavior B,Vallelunga - Club,Mazda Miata NA '90,Rookie,
+12/4/2026,Xyionn A,T02,C13,P1,1,28.494,TRUE,1:28.494,88.494,Xyionn A,Vallelunga - Club,Mazda Miata NA '90,Rookie,
+12/4/2026,Will M,T02,C13,P1,2,37.000,TRUE,2:37.000,157.000,Will M,Vallelunga - Club,Mazda Miata NA '90,Rookie,
+12/4/2026,Jahlil P,T02,C13,P1,1,18.321,TRUE,1:18.321,78.321,Jahlil P,Vallelunga - Club,Mazda Miata NA '90,Rookie,
+12/4/2026,Sayed B,T02,C13,P1,1,29.897,TRUE,1:29.897,89.897,Sayed B,Vallelunga - Club,Mazda Miata NA '90,Rookie,
+12/4/2026,Austin H,T02,C13,P1,1,14.680,TRUE,1:14.680,74.680,Austin H,Vallelunga - Club,Mazda Miata NA '90,Rookie,
+12/4/2026,Jianna K,T02,C13,P1,1,28.598,TRUE,1:28.598,88.598,Jianna K,Vallelunga - Club,Mazda Miata NA '90,Rookie,
+12/4/2026,Fred F,T02,C13,P1,1,10.579,TRUE,1:10.579,70.579,Fred F,Vallelunga - Club,Mazda Miata NA '90,Rookie,
+12/4/2026,Mr. Kincaid,T02,C13,P1,1,8.252,TRUE,1:08.252,68.252,Mr. Kincaid,Vallelunga - Club,Mazda Miata NA '90,Rookie,
+12/4/2026,Reese R,T02,C13,P1,1,7.560,TRUE,1:07.560,67.560,Reese R,Vallelunga - Club,Mazda Miata NA '90,Rookie,
+12/4/2026,Vivien R,T02,C13,P1,1,31.128,TRUE,1:31.128,91.128,Vivien R,Vallelunga - Club,Mazda Miata NA '90,Rookie,
+12/4/2026,Ryan L,T02,C13,P1,1,14.645,TRUE,1:14.645,74.645,Ryan L,Vallelunga - Club,Mazda Miata NA '90,Rookie,
+12/4/2026,Jordin L,T02,C13,P1,1,11.237,TRUE,1:11.237,71.237,Jordin L,Vallelunga - Club,Mazda Miata NA '90,Rookie,
+12/4/2026,Octavio M,T02,C13,P1,1,23.474,TRUE,1:23.474,83.474,Octavio M,Vallelunga - Club,Mazda Miata NA '90,Rookie,
+12/4/2026,David M,T02,C13,P1,1,37.000,TRUE,1:37.000,97.000,David M,Vallelunga - Club,Mazda Miata NA '90,Rookie,

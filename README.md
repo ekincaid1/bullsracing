@@ -31,13 +31,13 @@ Everything is built from one file: `data/lap-times.csv`.
 The track, car and preset menus fill in automatically from the laps, so adding a new car or track to the spreadsheet needs no change here.
 
 ### Privacy
-- The site shows only the **Racer** column (the Racer Tag). Don't upload the Students tab: it has first names.
+- The site shows each student's name from the **Racer** column (first name + last name/initial, as typed on the Students tab). Only upload the Lap Times tab.
 - Check the **Notes** column before exporting. It's in the CSV but isn't shown on the site.
 
 ### What counts
 - Only laps with **Clean Lap = TRUE** count toward rankings and records.
 - Invalid laps still show on a racer's "Recent laps" list, tagged *Invalid*.
-- Rows whose Racer, Track or Car says "Unknown ID" are skipped. Fix the ID in the spreadsheet.
+- Rows whose Racer says "Not on Students tab", or whose Track or Car says "Unknown ID", are skipped. Fix them in the spreadsheet.
 
 ---
 
@@ -47,7 +47,7 @@ The track, car and preset menus fill in automatically from the laps, so adding a
 | --- | --- |
 | `index.html` | Leaderboard: pick track, car and preset, see the podium and full ranking |
 | `records.html` | Fastest clean lap on each track, plus the best time in each car |
-| `racers.html` | Every racer; `racers.html?r=TAG` shows that racer's PBs and recent laps |
+| `racers.html` | Every racer; `racers.html?r=NAME` shows that racer's PBs and recent laps |
 | `assets/style.css` | Black & yellow theme (colors are at the top of the file) |
 | `assets/logo.png`, `assets/favicon.png` | Brashear Bulls logo (header and browser tab) |
 | `assets/app.js` | Reads the CSV and builds the pages |

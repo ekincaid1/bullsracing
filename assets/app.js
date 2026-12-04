@@ -85,7 +85,7 @@ async function loadLaps() {
   if (missing.length) throw new Error(`lap-times.csv is missing column(s): ${missing.join(", ")}. Export the "Lap Times" tab from the spreadsheet.`);
 
   const get = (r, name) => (col(name) >= 0 ? (r[col(name)] ?? "").trim() : "");
-  const bad = new Set(["", "unknown id", "#n/a"]);
+  const bad = new Set(["", "unknown id", "not on students tab", "#n/a"]);
   return rows.slice(1).map((r, i) => {
     const time = parseTime(get(r, "min"), get(r, "sec"), get(r, "lap time"), get(r, "total sec"));
     return {
@@ -279,7 +279,7 @@ function pageRacers(laps) {
     app.innerHTML = `
       <h1 class="page-title">The <em>Grid</em></h1>
       <p class="lede">Every Bulls racer. Tap a name to see personal bests and recent laps.</p>
-      <div class="filters"><div><label for="q">Find a racer</label><input type="search" id="q" placeholder="Type a racer tag…" autocomplete="off"></div></div>
+      <div class="filters"><div><label for="q">Find a racer</label><input type="search" id="q" placeholder="Type a name…" autocomplete="off"></div></div>
       <div class="racer-grid" id="grid"></div>`;
     const draw = (q) => {
       const list = tiles.filter((t) => t.r.toLowerCase().includes(q.toLowerCase()));
@@ -288,7 +288,7 @@ function pageRacers(laps) {
           <div class="name">${esc(t.r)}</div>
           <div class="sub">${t.laps} lap${t.laps === 1 ? "" : "s"} &middot; ${t.tracks} track${t.tracks === 1 ? "" : "s"}</div>
           ${t.recs ? `<div class="trophies">&#9733; ${t.recs} track record${t.recs === 1 ? "" : "s"}</div>` : ""}
-        </a>`).join("") : emptyState("No match", "Check the spelling of the racer tag.");
+        </a>`).join("") : emptyState("No match", "Check the spelling of the name.");
     };
     $("#q").oninput = (e) => draw(e.target.value);
     draw("");
@@ -298,7 +298,7 @@ function pageRacers(laps) {
   const mine = laps.filter((l) => l.racer === name);
   document.title = `${name} · Brashear Bulls Sim Racing`;
   if (!mine.length) {
-    app.innerHTML = `<a class="back-link" href="racers.html">&larr; All racers</a>${emptyState("Racer not found", "No laps logged under that racer tag.")}`;
+    app.innerHTML = `<a class="back-link" href="racers.html">&larr; All racers</a>${emptyState("Racer not found", "No laps logged under that name.")}`;
     return;
   }
 
