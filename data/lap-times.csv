@@ -1,0 +1,9 @@
+Date,Student ID,Track ID,Car ID,Setting ID,Min,Sec,Clean Lap,Lap Time,Total Sec,Racer,Track,Car,Setting,Notes
+12/1/2026,S001,T12,C01,P1,2,12.481,TRUE,2:12.481,132.481,Sample-Racer-A,Monza,Mazda MX-5 Cup,Rookie,Sample lap
+12/1/2026,S002,T12,C01,P1,2,9.877,TRUE,2:09.877,129.877,Sample-Racer-B,Monza,Mazda MX-5 Cup,Rookie,Sample lap
+12/2/2026,S003,T12,C01,P1,2,15.302,TRUE,2:15.302,135.302,Sample-Racer-C,Monza,Mazda MX-5 Cup,Rookie,Sample lap
+12/2/2026,S001,T12,C01,P1,2,8.913,TRUE,2:08.913,128.913,Sample-Racer-A,Monza,Mazda MX-5 Cup,Rookie,Sample lap
+12/3/2026,S002,T12,C01,P1,2,7.660,FALSE,2:07.660,127.660,Sample-Racer-B,Monza,Mazda MX-5 Cup,Rookie,"Sample lap: cut a corner, doesn't count"
+12/3/2026,S003,T01,C02,P1,1,34.215,TRUE,1:34.215,94.215,Sample-Racer-C,Magione,Abarth 500 EsseEsse,Rookie,Sample lap
+12/3/2026,S001,T01,C02,P1,1,32.904,TRUE,1:32.904,92.904,Sample-Racer-A,Magione,Abarth 500 EsseEsse,Rookie,Sample lap
+12/4/2026,S002,T12,C01,P2,2,6.995,TRUE,2:06.995,126.995,Sample-Racer-B,Monza,Mazda MX-5 Cup,Intermediate,Sample lap

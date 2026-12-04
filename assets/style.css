@@ -1,0 +1,430 @@
+/* Brashear Bulls Sim Racing — black & yellow */
+:root {
+  --black: #0a0a0a;
+  --surface: #141414;
+  --surface-2: #1c1c1c;
+  --line: #2b2b2b;
+  --yellow: #ffcd00;
+  --yellow-dim: #b89400;
+  --text: #f4f4f4;
+  --muted: #a1a1a1;
+  --red: #ff5a4f;
+  --silver: #d6d6d6;
+  --bronze: #d08a4f;
+  --display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --body: "Barlow", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+  --radius: 6px;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--black);
+  color: var(--text);
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.5;
+}
+a { color: var(--yellow); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ---------- Header ---------- */
+.checker {
+  height: 10px;
+  background:
+    repeating-conic-gradient(var(--yellow) 0 25%, var(--black) 0 50%) 0 0 / 20px 20px;
+}
+.site-header {
+  background: var(--black);
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.header-inner {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text);
+}
+.brand:hover { text-decoration: none; }
+.brand-mark {
+  width: 42px; height: 42px;
+  background: var(--yellow);
+  color: var(--black);
+  display: grid;
+  place-items: center;
+  font-family: var(--display);
+  font-weight: 800;
+  font-style: italic;
+  font-size: 22px;
+  transform: skewX(-10deg);
+  border-radius: 3px;
+}
+.brand-text {
+  font-family: var(--display);
+  font-weight: 800;
+  font-style: italic;
+  text-transform: uppercase;
+  font-size: 22px;
+  line-height: 1;
+  letter-spacing: 0.5px;
+}
+.brand-text span { color: var(--yellow); display: block; font-size: 14px; letter-spacing: 2px; }
+nav { display: flex; gap: 4px; flex-wrap: wrap; }
+nav a {
+  font-family: var(--display);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-size: 17px;
+  color: var(--muted);
+  padding: 6px 12px;
+  border-radius: var(--radius);
+}
+nav a:hover { color: var(--text); text-decoration: none; background: var(--surface); }
+nav a.active { color: var(--black); background: var(--yellow); }
+
+/* ---------- Layout ---------- */
+main { max-width: 1080px; margin: 0 auto; padding: 28px 16px 64px; }
+.page-title {
+  font-family: var(--display);
+  font-weight: 800;
+  font-style: italic;
+  text-transform: uppercase;
+  font-size: clamp(34px, 7vw, 56px);
+  line-height: 0.95;
+  margin: 0 0 6px;
+}
+.page-title em { color: var(--yellow); font-style: italic; }
+.lede { color: var(--muted); margin: 0 0 24px; max-width: 60ch; }
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+  margin-bottom: 24px;
+}
+.stat {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--yellow);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+}
+.stat-value { font-family: var(--display); font-weight: 800; font-size: 30px; line-height: 1.1; }
+.stat-label { color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: 1px; }
+
+/* ---------- Filters ---------- */
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px;
+  margin-bottom: 28px;
+}
+.filters label {
+  display: block;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--yellow);
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+select, input[type="search"] {
+  width: 100%;
+  appearance: none;
+  background: var(--black) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23ffcd00' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat right 12px center;
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 10px 36px 10px 12px;
+  font: inherit;
+  font-weight: 600;
+}
+input[type="search"] { background-image: none; padding-right: 12px; }
+select:focus, input:focus { outline: 2px solid var(--yellow); outline-offset: 1px; }
+
+/* ---------- Podium ---------- */
+.podium {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr 1fr;
+  align-items: end;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+.podium-spot {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px 12px 0;
+  text-align: center;
+  overflow: hidden;
+  min-width: 0;
+}
+.podium-spot .pos {
+  font-family: var(--display);
+  font-weight: 800;
+  font-style: italic;
+  font-size: 15px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+.podium-spot .name {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 22px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
+  color: var(--text);
+}
+.podium-spot .time { font-family: var(--mono); font-weight: 700; font-size: 20px; }
+.podium-spot .car { color: var(--muted); font-size: 13px; margin-bottom: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.podium-spot .block {
+  font-family: var(--display);
+  font-weight: 800;
+  font-style: italic;
+  font-size: 44px;
+  color: var(--black);
+  margin: 0 -12px;
+}
+.p1 .block { background: var(--yellow); height: 110px; padding-top: 18px; }
+.p2 .block { background: var(--silver); height: 78px; padding-top: 6px; }
+.p3 .block { background: var(--bronze); height: 56px; }
+.p1 { border-color: var(--yellow); }
+.p1 .pos, .p1 .time { color: var(--yellow); }
+.p2 { order: -1; }
+.podium-spot.empty .name, .podium-spot.empty .time { color: var(--line); }
+
+/* ---------- Timing tower table ---------- */
+.table-wrap {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow-x: auto;
+}
+table { width: 100%; border-collapse: collapse; }
+th {
+  text-align: left;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--yellow);
+  padding: 12px 14px;
+  border-bottom: 2px solid var(--yellow);
+  white-space: nowrap;
+}
+td { padding: 11px 14px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+tbody tr:hover { background: var(--surface-2); }
+td.num, th.num { text-align: right; }
+.time-cell { font-family: var(--mono); font-weight: 700; font-variant-numeric: tabular-nums; }
+.gap { font-family: var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.pos-cell {
+  font-family: var(--display);
+  font-weight: 800;
+  font-style: italic;
+  font-size: 20px;
+  width: 56px;
+}
+.pos-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 34px;
+  height: 30px;
+  padding: 0 6px;
+  background: var(--surface-2);
+  border-radius: 3px;
+  transform: skewX(-10deg);
+}
+.pos-1 .pos-badge { background: var(--yellow); color: var(--black); }
+.pos-2 .pos-badge { background: var(--silver); color: var(--black); }
+.pos-3 .pos-badge { background: var(--bronze); color: var(--black); }
+.racer-link { color: var(--text); font-weight: 600; }
+.muted { color: var(--muted); }
+.tag {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  padding: 2px 8px;
+  border-radius: 3px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+.tag.yellow { background: var(--yellow); color: var(--black); border-color: var(--yellow); }
+.tag.red { color: var(--red); border-color: var(--red); }
+
+.section-title {
+  font-family: var(--display);
+  font-weight: 800;
+  font-style: italic;
+  text-transform: uppercase;
+  font-size: 26px;
+  margin: 36px 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.section-title::before {
+  content: "";
+  width: 6px; height: 22px;
+  background: var(--yellow);
+  transform: skewX(-12deg);
+}
+
+/* ---------- Record cards ---------- */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 14px;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+  position: relative;
+  overflow: hidden;
+}
+.card::after {
+  content: "";
+  position: absolute;
+  top: 0; right: 0;
+  width: 60px; height: 60px;
+  background: repeating-conic-gradient(var(--line) 0 25%, transparent 0 50%) 0 0 / 12px 12px;
+  opacity: 0.6;
+  -webkit-mask: linear-gradient(225deg, #000 30%, transparent 70%);
+          mask: linear-gradient(225deg, #000 30%, transparent 70%);
+}
+.card h3 {
+  font-family: var(--display);
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: 24px;
+  margin: 0 0 2px;
+  line-height: 1.1;
+}
+.card .record-time {
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 34px;
+  color: var(--yellow);
+  line-height: 1.2;
+  margin: 8px 0 2px;
+  font-variant-numeric: tabular-nums;
+}
+.card .holder { font-weight: 600; }
+.card .meta { color: var(--muted); font-size: 14px; }
+.card .by-car { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; font-size: 14px; }
+.by-car-row { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; }
+.by-car-row span:first-child { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.by-car-row .time-cell { font-size: 13px; }
+
+/* ---------- Racer grid ---------- */
+.racer-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+.racer-tile {
+  display: block;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  color: var(--text);
+}
+.racer-tile:hover { border-color: var(--yellow); text-decoration: none; }
+.racer-tile .name { font-family: var(--display); font-weight: 700; font-size: 22px; line-height: 1.2; }
+.racer-tile .sub { color: var(--muted); font-size: 14px; }
+.racer-tile .trophies { color: var(--yellow); font-weight: 700; font-size: 14px; }
+
+.profile-head {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+.helmet {
+  width: 72px; height: 72px;
+  border-radius: 50%;
+  background: var(--yellow);
+  color: var(--black);
+  display: grid;
+  place-items: center;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 30px;
+  font-style: italic;
+  box-shadow: inset 0 -14px 0 var(--black);
+}
+.back-link { display: inline-block; margin-bottom: 14px; font-weight: 600; }
+
+/* ---------- States ---------- */
+.empty-state {
+  text-align: center;
+  padding: 40px 16px;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+}
+.empty-state strong { color: var(--text); display: block; font-size: 18px; margin-bottom: 4px; }
+.error {
+  background: #2a1110;
+  border: 1px solid var(--red);
+  color: #ffd2cf;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+}
+
+footer {
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+  padding: 20px 16px 28px;
+}
+
+/* ---------- Small screens ---------- */
+.show-sm { display: none; }
+@media (max-width: 640px) {
+  .show-sm { display: block; }
+  .header-inner { padding: 10px 16px; }
+  .brand-text { font-size: 19px; }
+  nav { width: 100%; }
+  nav a { flex: 1; text-align: center; padding: 6px 4px; font-size: 15px; }
+  .hide-sm { display: none; }
+  td, th { padding: 10px 8px; }
+  .podium { gap: 6px; }
+  .podium-spot { padding: 12px 6px 0; }
+  .podium-spot .name { font-size: 15px; white-space: normal; overflow-wrap: anywhere; line-height: 1.15; }
+  .podium-spot .time { font-size: 14px; }
+  .podium-spot .car { font-size: 11px; }
+  .podium-spot .block { font-size: 32px; margin: 0 -6px; }
+  .p1 .block { height: 80px; padding-top: 10px; }
+  .p2 .block { height: 58px; padding-top: 2px; }
+  .p3 .block { height: 42px; }
+  .cards { grid-template-columns: 1fr; }
+}
