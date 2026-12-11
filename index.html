@@ -65,8 +65,8 @@ body.home { min-height: 100vh; min-height: 100svh; display: flex; flex-direction
 }
 .hero-center { position: relative; z-index: 3; text-align: center; display: flex; flex-direction: column; align-items: center; }
 .hero-center::before {
-  content: ""; position: absolute; z-index: -1; inset: -50px -110px;
-  background: radial-gradient(ellipse at center, rgba(10, 10, 10, 0.97) 52%, rgba(10, 10, 10, 0) 74%);
+  content: ""; position: absolute; z-index: -1; inset: -24px -36px;
+  background: radial-gradient(ellipse at center, rgba(10, 10, 10, 0.95) 50%, rgba(10, 10, 10, 0) 70%);
 }
 
 /* Logo entrance + idle motion */
@@ -137,39 +137,58 @@ body.home { min-height: 100vh; min-height: 100svh; display: flex; flex-direction
 .streaks span:nth-child(6) { top: 92%; animation-delay: 0.2s; animation-duration: 4.2s; }
 @keyframes streak { to { transform: translateX(420%); } }
 
-/* Floating racer names */
-.floaters { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
-.floater {
-  position: absolute; bottom: -60px;
+/* Racer tags: timing-board chips that race across the screen in lanes */
+.lanes { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+.lane { position: absolute; left: 0; right: 0; height: 0; }
+.chip {
+  position: absolute; left: 0; top: 0;
+  display: inline-flex; align-items: stretch;
   font-family: var(--display); font-weight: 800; font-style: italic; text-transform: uppercase;
-  white-space: nowrap; color: rgba(244, 244, 244, 0.55);
-  translate: -50% 0;
-  animation: float-up var(--dur, 18s) linear var(--delay, 0s) infinite;
+  font-size: var(--fs, 18px); line-height: 1; white-space: nowrap;
+  transform: translate(calc(-100% - 20px), -50%);
+  animation: race var(--dur, 6s) linear var(--delay, 0s) infinite;
   will-change: transform;
+  opacity: 0.9;
+}
+.chip > span { padding: 0.32em 0.6em; transform: skewX(-12deg); }
+.chip .p { background: var(--yellow); color: var(--black); }
+.chip .n { background: rgba(20, 20, 20, 0.92); color: var(--text); border: 1px solid #2b2b2b; border-left: 0; }
+.chip .t { background: rgba(20, 20, 20, 0.92); color: var(--yellow); font-family: var(--mono); font-style: normal; font-size: 0.78em; display: flex; align-items: center; border: 1px solid #2b2b2b; border-left: 0; }
+/* speed trail */
+.chip::before {
+  content: ""; position: absolute; right: 100%; top: 18%; bottom: 18%;
+  width: var(--trail, 140px);
+  background: linear-gradient(90deg, transparent, rgba(255, 205, 0, 0.12) 40%, rgba(255, 205, 0, 0.55));
+  transform: skewX(-12deg); border-radius: 2px;
+}
+.chip::after { /* thin highlight streak above the trail */
+  content: ""; position: absolute; right: 100%; top: 6%; height: 2px;
+  width: calc(var(--trail, 140px) * 0.6);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45));
+}
+.chip.top .n { color: var(--yellow); border-color: rgba(255, 205, 0, 0.5); box-shadow: 0 0 22px rgba(255, 205, 0, 0.25); }
+.chip.top::before { background: linear-gradient(90deg, transparent, rgba(255, 205, 0, 0.2) 35%, rgba(255, 205, 0, 0.9)); }
+.chip.leader .p { background: var(--text); }
+.chip.leader .n { background: var(--yellow); color: var(--black); }
+@keyframes race {
+  0%   { transform: translate(calc(-100% - 20px), -50%); }
+  86%  { transform: translate(calc(100vw + var(--trail, 140px) + 40px), -50%); }
+  100% { transform: translate(calc(100vw + var(--trail, 140px) + 40px), -50%); }
 }
 @media (max-width: 760px) {
-  .floater { opacity: 0.45; font-size: 15px !important; }
-  .floater.top { font-size: 19px !important; }
-}
-.floater b { color: var(--yellow); margin-right: 6px; }
-.floater.top { color: var(--yellow); text-shadow: 0 0 18px rgba(255, 205, 0, 0.45); }
-.floater.top b { color: var(--text); }
-@keyframes float-up {
-  0% { transform: translate(0, 0); opacity: 0; }
-  8% { opacity: 1; }
-  50% { transform: translate(var(--sway, 30px), -55vh); }
-  92% { opacity: 1; }
-  100% { transform: translate(0, -115vh); opacity: 0; }
+  .chip { --fs: 13px !important; opacity: 0.75; }
+  .chip .t { display: none; }
 }
 
 /* Computers set to "reduce motion" (common on school PCs) get a calmer version:
-   the logo fades in, names drift slowly, and nothing spins, flashes or streaks. */
+   the logo fades in, racer tags glide by slowly, and nothing spins, flashes or streaks. */
 @media (prefers-reduced-motion: reduce) {
   .hero-logo { animation: fade-in 1s ease-out both; }
   .logo-ring { animation: fade-in 1s ease-out both; }
   .logo-ring::before, .streaks span { animation: none; }
   .streaks { display: none; }
-  .floater { animation-duration: calc(var(--dur, 18s) * 1.8); }
+  .chip { animation-duration: calc(var(--dur, 6s) * 2.5); }
+  .chip::before, .chip::after { display: none; }
 }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 
@@ -184,8 +203,8 @@ body.home { min-height: 100vh; min-height: 100svh; display: flex; flex-direction
       <span></span><span></span><span></span><span></span><span></span><span></span>
     </div>
 
-    <!-- Top racers' names float here (filled in by app.js) -->
-    <div class="floaters" id="floaters" aria-hidden="true"></div>
+    <!-- Top racers race across here (filled in by the script below) -->
+    <div class="lanes" id="lanes" aria-hidden="true"></div>
 
     <div class="hero-center">
       <div class="logo-stage">
@@ -297,57 +316,72 @@ function bestPerRacer(laps) {
 }
 const uniq = (arr) => [...new Set(arr)].sort((a, b) => a.localeCompare(b));
 
+function fmtTime(t) {
+  const m = Math.floor(t / 60);
+  return `${m}:${(t - m * 60).toFixed(3).padStart(6, "0")}`;
+}
+
 function pageHome(laps) {
-  const box = document.getElementById("floaters");
+  const box = document.getElementById("lanes");
   if (!box) return;
   const clean = laps.filter((l) => l.clean);
-  // Each racer's best finish across every track + car ranking.
+
+  // Each racer's best finish across every track + car ranking (and that lap).
   const best = new Map();
   const combos = new Set(clean.map((l) => l.track + "\u0000" + l.car));
   for (const k of combos) {
     const [t, c] = k.split("\u0000");
     bestPerRacer(clean.filter((l) => l.track === t && l.car === c)).forEach((l, i) => {
       const cur = best.get(l.racer);
-      if (!cur || i + 1 < cur) best.set(l.racer, i + 1);
+      if (!cur || i + 1 < cur.pos) best.set(l.racer, { name: l.racer, pos: i + 1, time: l.time });
     });
   }
-  const top = [...best.entries()].filter(([, pos]) => pos <= 10).sort((a, b) => a[1] - b[1]).slice(0, 18);
+  const top = [...best.values()].filter((r) => r.pos <= 10)
+    .sort((a, b) => a.pos - b.pos || a.time - b.time).slice(0, 20);
   if (!top.length) return;
 
-  // Repeat names so the screen stays busy, then scatter them.
-  // Each name gets a side (left/right band on wide screens) and a spot within it.
-  const count = Math.max(14, top.length);
-  const lanes = Array.from({ length: count }, (_, i) => ({ side: i % 2 ? "R" : "L", t: ((Math.floor(i / 2) + 0.5) / Math.ceil(count / 2)) }));
-  lanes.forEach((l) => (l.t = Math.random()));
-  box.innerHTML = lanes.map((x, i) => {
-    const [name, pos] = top[i % top.length];
-    const size = pos === 1 ? 30 : pos <= 3 ? 25 : 19 + Math.random() * 3;
-    // Names on the same side share one speed and are spaced evenly in time,
-    // so they never pile up on top of each other.
-    const perSide = Math.ceil(count / 2);
-    const k = Math.floor(i / 2);
-    const dur = 22;
+  // Lanes spread top to bottom; tags pass behind the logo in the middle.
+  const laneCount = Math.min(top.length, window.innerWidth > 760 ? 9 : 7);
+  const queues = Array.from({ length: laneCount }, () => []);
+  top.forEach((r, i) => queues[i % laneCount].push(r));
+  // Shuffle lane order so P1 isn't always in the top lane.
+  const order = queues.map((_, i) => i).sort(() => Math.random() - 0.5);
 
-    return `<div class="floater${pos <= 3 ? " top" : ""}" data-side="${x.side}" data-t="${x.t.toFixed(3)}" style="font-size:${size.toFixed(0)}px;--dur:${dur}s;--delay:${(-(k / perSide + (x.side === "R" ? 0.5 / perSide : 0)) * dur).toFixed(2)}s;--sway:${(Math.random() * 60 - 30).toFixed(0)}px"><b>P${pos}</b>${esc(name)}</div>`;
-  }).join("");
-
-  // Keep every name fully on screen, and on wide screens inside its side band
-  // so the logo, title and buttons in the middle stay clear.
-  const place = () => {
-    const w = box.clientWidth;
-    const wide = w > 760;
-    box.querySelectorAll(".floater").forEach((el) => {
-      const half = el.offsetWidth / 2 + 34; // room for the sway
-      let lo = 8, hi = w - 8;
-      if (wide) [lo, hi] = el.dataset.side === "L" ? [8, w * 0.31] : [w * 0.69, w - 8];
-      const room = hi - lo - 2 * half;
-      const px = room > 0 ? lo + half + +el.dataset.t * room : (lo + hi) / 2;
-      el.style.left = px + "px";
-    });
+  const chipHTML = (r) =>
+    `<span class="p">P${r.pos}</span><span class="n">${esc(r.name)}</span><span class="t">${fmtTime(r.time)}</span>`;
+  const style = (r) => {
+    // Better finish = faster car, bigger tag, longer trail.
+    const dur = 5 + (r.pos - 1) * 0.5 + Math.random() * 1.2;
+    const fs = r.pos === 1 ? 24 : r.pos <= 3 ? 21 : 17;
+    const trail = r.pos === 1 ? 260 : r.pos <= 3 ? 190 : 120;
+    return { dur, fs, trail };
   };
-  place();
-  addEventListener("resize", place);
-  document.fonts && document.fonts.ready.then(place);
+
+  box.innerHTML = "";
+  order.forEach((qi, laneIdx) => {
+    const q = queues[qi];
+    const lane = document.createElement("div");
+    lane.className = "lane";
+    lane.style.top = (7 + (laneIdx * 86) / Math.max(1, laneCount - 1)) + "%";
+    const chip = document.createElement("div");
+    let n = 0;
+    const load = () => {
+      const r = q[n % q.length]; n++;
+      const s = style(r);
+      chip.className = "chip" + (r.pos <= 3 ? " top" : "") + (r.pos === 1 ? " leader" : "");
+      chip.innerHTML = chipHTML(r);
+      chip.style.setProperty("--fs", s.fs + "px");
+      chip.style.setProperty("--trail", s.trail + "px");
+      chip.style.setProperty("--dur", s.dur.toFixed(2) + "s");
+    };
+    load();
+    // Stagger the start so lanes don't launch together.
+    chip.style.setProperty("--delay", (-Math.random() * 6).toFixed(2) + "s");
+    // Next racer in this lane takes over each lap (while the tag is off-screen).
+    chip.addEventListener("animationiteration", load);
+    lane.appendChild(chip);
+    box.appendChild(lane);
+  });
 }
 
 loadLaps().then(pageHome).catch((e) => console.warn("Racer names not loaded:", e.message));
