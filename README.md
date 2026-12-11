@@ -51,7 +51,7 @@ The track, car and preset menus fill in automatically from the laps, so adding a
 | `cars.html` | The garage: every car with its photo; tap one for its records on each track |
 | `racers.html` | Every racer; `racers.html?r=NAME` shows that racer's PBs and recent laps |
 | `assets/style.css` | Black & yellow theme (colors are at the top of the file) |
-| `data/cars.csv` | Web address of a photo for each car, plus its credit link |
+| `data/cars.csv` | Which photo goes with which car (by keyword), plus each car's description |
 | `assets/logo.png`, `assets/favicon.png` | Brashear Bulls logo (header and browser tab) |
 | `assets/app.js` | Reads the CSV and builds the pages |
 | `data/lap-times.csv` | Your lap data (starts with sample laps; replace it) |
@@ -60,15 +60,14 @@ The track, car and preset menus fill in automatically from the laps, so adding a
 
 ## Car photos
 
-`data/cars.csv` lists a photo and description for each car (shown on the Cars page). To add or change one:
-1. Find a photo of the car on Wikimedia Commons (commons.wikimedia.org): every photo there is free to reuse with credit.
-2. Copy the page address of the file, e.g. `https://commons.wikimedia.org/wiki/File:Some_car.jpg`.
-3. Add a line to `data/cars.csv`:
-   - **Car**: exactly as it's spelled in the spreadsheet
-   - **Description**: optional specs line, shown under the car's name
-   - **Photo URL**: the same address with `wiki/File:` changed to `wiki/Special:FilePath/`, and `?width=1280` added at the end
-   - **Credit**: `Photo: Wikimedia Commons`
-   - **Credit URL**: the file page address from step 2
-4. Upload the edited `cars.csv` to the `data` folder.
+Photos live in `assets/cars/` and are matched to cars by a keyword in `data/cars.csv`:
 
-You can also upload your own photo to `assets/cars/` instead (see the README there).
+```
+Keyword,Photo,Description
+miata,miata.jpg,"130bhp, 152Nm, 1040kg, 197+ km/h - Optimal temp"
+civic,civic.jpg,
+```
+
+Any car whose name contains the keyword uses that photo, so "Mazda Miata NA '90" shows `miata.jpg`.
+To add a car: upload its photo to `assets/cars/` and add a line to `data/cars.csv`.
+File names on GitHub are case-sensitive: `miata.jpg` and `Miata.JPG` are different files.

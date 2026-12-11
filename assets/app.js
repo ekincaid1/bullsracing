@@ -31,35 +31,17 @@ function racerUrl(name) {
 }
 
 /* ---------- Car photos ----------
- * Each car's photo is tried in this order, moving on if one fails to load:
- *   1. "Photo URL" in data/cars.csv (or the built-in list below)
- *   2. "Backup Photo URL"
- *   3. A file you upload to assets/cars/, named after the car:
- *      "Mazda Miata NA '90" -> assets/cars/mazda-miata-na-90.jpg
- * If none load, a checkered placeholder (or nothing) is shown.
+ * Photos are your own files in assets/cars/, matched by a keyword in the car's name.
+ * data/cars.csv lists them:  Keyword,Photo,Description
+ *   miata,miata.jpg,...   -> every car with "miata" in its name shows assets/cars/miata.jpg
+ * If no keyword matches, the site tries assets/cars/<car-name>.jpg, then shows a placeholder.
  */
 const CARS_URL = "data/cars.csv";
-const WM = "https://upload.wikimedia.org/wikipedia/commons/";
-// Built-in photos, so they show even if data/cars.csv is missing. data/cars.csv overrides these.
-const BUILT_IN_CARS = [
-  {
-    name: "Mazda Miata NA '90",
-    description: "130bhp, 152Nm, 1040kg, 197+ km/h - Optimal temp",
-    photo: WM + "thumb/5/53/1990_Mazda_MX-5_Miata_in_Classic_Red%2C_Front_Left%2C_05-29-2022.jpg/1280px-1990_Mazda_MX-5_Miata_in_Classic_Red%2C_Front_Left%2C_05-29-2022.jpg",
-    backup: WM + "5/53/1990_Mazda_MX-5_Miata_in_Classic_Red%2C_Front_Left%2C_05-29-2022.jpg",
-    by: "Photo: Wikimedia Commons",
-    credit: "https://commons.wikimedia.org/wiki/File:1990_Mazda_MX-5_Miata_in_Classic_Red,_Front_Left,_05-29-2022.jpg",
-  },
-  {
-    name: "Honda Civic SiR-II [EG6] '91",
-    description: "",
-    photo: WM + "thumb/b/b8/Honda_civic_eg6_sirii_1_r.jpg/1280px-Honda_civic_eg6_sirii_1_r.jpg",
-    backup: WM + "b/b8/Honda_civic_eg6_sirii_1_r.jpg",
-    by: "Photo: Wikimedia Commons",
-    credit: "https://commons.wikimedia.org/wiki/File:Honda_civic_eg6_sirii_1_r.jpg",
-  },
+// Built-in list, used if data/cars.csv is missing. data/cars.csv adds to / overrides it.
+let CAR_RULES = [
+  { keyword: "miata", photo: "miata.jpg", description: "130bhp, 152Nm, 1040kg, 197+ km/h - Optimal temp" },
+  { keyword: "civic", photo: "civic.jpg", description: "" },
 ];
-const CAR_PHOTOS = new Map(BUILT_IN_CARS.map((c) => [c.name.toLowerCase(), c]));
 
 async function loadCarPhotos() {
   try {
@@ -68,21 +50,17 @@ async function loadCarPhotos() {
     const rows = parseCSV(await res.text());
     const head = rows[0].map((h) => h.trim().toLowerCase());
     const get = (r, n) => (head.indexOf(n) >= 0 ? (r[head.indexOf(n)] || "").trim() : "");
-    for (const r of rows.slice(1)) {
-      const car = get(r, "car");
-      if (!car) continue;
-      const old = CAR_PHOTOS.get(car.toLowerCase()) || {};
-      const url = (u) => (/^https?:\/\//.test(u) ? u : "");
-      CAR_PHOTOS.set(car.toLowerCase(), {
-        name: car,
-        description: get(r, "description") || old.description || "",
-        photo: url(get(r, "photo url")) || old.photo || "",
-        backup: url(get(r, "backup photo url")) || old.backup || "",
-        by: get(r, "credit") || old.by || "",
-        credit: url(get(r, "credit url")) || old.credit || "",
-      });
-    }
+    if (head.indexOf("keyword") < 0) return; // old-style file: keep built-in list
+    const rules = rows.slice(1).map((r) => ({ keyword: get(r, "keyword").toLowerCase(), photo: get(r, "photo"), description: get(r, "description") }))
+      .filter((r) => r.keyword);
+    const kw = new Set(rules.map((r) => r.keyword));
+    CAR_RULES = [...rules, ...CAR_RULES.filter((r) => !kw.has(r.keyword))];
   } catch (e) { /* photos are optional */ }
+}
+// The rule for a car: the longest keyword found in its name.
+function carRule(name) {
+  const n = String(name).toLowerCase();
+  return CAR_RULES.filter((r) => n.includes(r.keyword)).sort((a, b) => b.keyword.length - a.keyword.length)[0] || null;
 }
 
 function carSlug(name) {
@@ -101,17 +79,17 @@ function nextPhoto(img) {
   if (img.dataset.keep) { fig.classList.add("no-photo"); img.remove(); } else fig.remove();
 }
 // keep = true: if no photo loads, show a placeholder instead of removing it.
-// inLink = true: the photo sits inside a link, so the credit is plain text (links can't nest).
-function carPhoto(name, cls = "", keep = false, inLink = false) {
-  const slug = carSlug(name);
-  const web = CAR_PHOTOS.get(String(name).toLowerCase()) || {};
-  const srcs = [web.photo, web.backup, `assets/cars/${slug}.jpg`, `assets/cars/${slug}.png`].filter(Boolean);
-  const credit = !(web.photo && web.credit) ? ""
-    : inLink ? `<span class="photo-credit">${esc(web.by || "Photo credit")}</span>`
-    : `<a class="photo-credit" href="${esc(web.credit)}" target="_blank" rel="noopener">${esc(web.by || "Photo credit")}</a>`;
+function carPhoto(name, cls = "", keep = false) {
+  const rule = carRule(name);
+  const file = rule && rule.photo ? rule.photo : "";
+  const srcs = [
+    file && `assets/cars/${file}`,
+    file && `assets/cars/${file.replace(/\.jpe?g$/i, ".png")}`,
+    `assets/cars/${carSlug(name)}.jpg`,
+  ].filter(Boolean);
   return `<figure class="car-media ${cls}">
     <img src="${esc(srcs[0])}" alt="${esc(name)}" data-srcs="${esc(JSON.stringify(srcs.slice(1)))}"${keep ? ' data-keep="1"' : ""} onerror="nextPhoto(this)">
-    <figcaption>${esc(name)}</figcaption>${credit}
+    <figcaption>${esc(name)}</figcaption>
   </figure>`;
 }
 
@@ -286,7 +264,7 @@ function pageLeaderboard(laps) {
     };
 
     board.innerHTML = `
-      <a href="${carUrl(state.car || ranked[0].car)}" aria-label="${esc(state.car || ranked[0].car)}" style="display:block">${carPhoto(state.car || ranked[0].car, "car-banner", false, true)}</a>
+      <a href="${carUrl(state.car || ranked[0].car)}" aria-label="${esc(state.car || ranked[0].car)}" style="display:block">${carPhoto(state.car || ranked[0].car, "car-banner")}</a>
       <div class="podium">${spot(0, "p1")}${spot(1, "p2")}${spot(2, "p3")}</div>
       <div class="table-wrap"><table>
         <thead><tr><th>Pos</th><th>Racer</th><th class="num">Best lap</th><th class="num">Gap</th><th class="hide-sm">Car</th><th class="hide-sm">Preset</th><th class="hide-sm">Date</th></tr></thead>
@@ -325,7 +303,7 @@ function pageRecords(laps) {
       .map((c) => bestPerRacer(onTrack.filter((l) => l.car === c))[0])
       .sort((a, b) => a.time - b.time);
     return `<article class="card">
-      <a href="${carUrl(rec.car)}" aria-label="${esc(rec.car)}">${carPhoto(rec.car, "car-card", false, true)}</a>
+      <a href="${carUrl(rec.car)}" aria-label="${esc(rec.car)}">${carPhoto(rec.car, "car-card")}</a>
       <h3>${esc(t)}</h3>
       <div class="meta">${onTrack.length} clean lap${onTrack.length === 1 ? "" : "s"} &middot; ${uniq(onTrack.map((l) => l.racer)).length} racer${uniq(onTrack.map((l) => l.racer)).length === 1 ? "" : "s"}</div>
       <div class="record-time">${fmtTime(rec.time)}</div>
@@ -444,7 +422,7 @@ function pageCars(laps) {
 
   if (!name) {
     // Every car that has laps, plus any listed in data/cars.csv.
-    const cars = uniq([...laps.map((l) => l.car), ...[...CAR_PHOTOS.values()].map((v) => v.name)].filter(Boolean));
+    const cars = uniq(laps.map((l) => l.car).filter(Boolean));
     app.innerHTML = `
       <h1 class="page-title">The <em>Garage</em></h1>
       <p class="lede">Every car in the Bulls garage. Tap a car to see the tracks it has run and the records set in it.</p>
@@ -453,7 +431,7 @@ function pageCars(laps) {
         const best = bestPerRacer(mine)[0];
         const tracks = uniq(mine.map((l) => l.track)).length;
         return `<a class="car-tile" href="${carUrl(c)}">
-          ${carPhoto(c, "car-thumb", true, true)}
+          ${carPhoto(c, "car-thumb", true)}
           <div class="car-tile-body">
             <div class="name">${esc(c)}</div>
             <div class="sub">${tracks} track${tracks === 1 ? "" : "s"} &middot; ${mine.length} clean lap${mine.length === 1 ? "" : "s"}</div>
@@ -466,7 +444,7 @@ function pageCars(laps) {
 
   document.title = `${name} · Brashear Bulls Sim Racing`;
   const mine = clean.filter((l) => l.car === name);
-  const info = CAR_PHOTOS.get(name.toLowerCase());
+  const info = carRule(name);
   const tracks = uniq(mine.map((l) => l.track));
   const holders = new Map();
 

@@ -1,14 +1,14 @@
 CAR PHOTOS
 ==========
-Put one photo per car in this folder. The site finds it by the car's name:
-lowercase, with spaces and symbols turned into dashes. .jpg or .png both work.
+Put car photos in this folder, then list each one in data/cars.csv:
 
-  Mazda Miata NA '90            -> mazda-miata-na-90.jpg
-  Honda Civic SiR-II [EG6] '91  -> honda-civic-sir-ii-eg6-91.jpg
+  Keyword,Photo,Description
+  miata,miata.jpg,"130bhp, 152Nm, 1040kg, 197+ km/h - Optimal temp"
+  civic,civic.jpg,
 
-Where to find Assetto Corsa's own preview shots on the sim PC:
-  ...\steamapps\common\assettocorsa\content\cars\<car folder>\skins\<any skin>\preview.jpg
-(In Steam: right-click Assetto Corsa > Manage > Browse local files.)
-Copy one preview.jpg, rename it as above, and upload it here.
+Any car whose name contains the keyword uses that photo
+(e.g. "Mazda Miata NA '90" -> miata.jpg). Keywords aren't case-sensitive.
+If two keywords match, the longer one wins (e.g. "civic eg6" beats "civic").
+.jpg or .png both work. A car with no matching photo shows a checkered placeholder.
 
-A car with no photo simply shows no picture.
+GitHub file names ARE case-sensitive: "Miata.JPG" is not the same as "miata.jpg".

@@ -11,7 +11,169 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Barlow+Condensed:ital,wght@0,700;0,800;1,700;1,800&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/style.css?v=8">
+  <style>
+:root {
+  --black: #0a0a0a;
+  --surface: #141414;
+  --surface-2: #1c1c1c;
+  --line: #2b2b2b;
+  --yellow: #ffcd00;
+  --yellow-dim: #b89400;
+  --text: #f4f4f4;
+  --muted: #a1a1a1;
+  --red: #ff5a4f;
+  --silver: #d6d6d6;
+  --bronze: #d08a4f;
+  --display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --body: "Barlow", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+  --radius: 6px;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--black);
+  color: var(--text);
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.5;
+}
+a { color: var(--yellow); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.checker {
+  height: 10px;
+  background:
+    repeating-conic-gradient(var(--yellow) 0 25%, var(--black) 0 50%) 0 0 / 20px 20px;
+}
+/* ================= Home (splash) page ================= */
+body.home { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; overflow-x: hidden; }
+.hero {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  padding: 48px 16px;
+  max-width: none;
+  margin: 0;
+  background:
+    radial-gradient(ellipse at 50% 45%, rgba(255, 205, 0, 0.12), transparent 55%),
+    var(--black);
+}
+.hero-center { position: relative; z-index: 3; text-align: center; display: flex; flex-direction: column; align-items: center; }
+.hero-center::before {
+  content: ""; position: absolute; z-index: -1; inset: -50px -110px;
+  background: radial-gradient(ellipse at center, rgba(10, 10, 10, 0.97) 52%, rgba(10, 10, 10, 0) 74%);
+}
+
+/* Logo entrance + idle motion */
+.logo-stage { position: relative; width: min(260px, 58vw); aspect-ratio: 1; display: grid; place-items: center; margin-bottom: 8px; }
+.hero-logo {
+  width: 88%; height: auto; position: relative; z-index: 2;
+  filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.5)) drop-shadow(0 0 24px rgba(255, 205, 0, 0.35));
+  animation: logo-in 1.1s cubic-bezier(.2, 1.4, .4, 1) both, logo-idle 4s ease-in-out 1.2s infinite;
+}
+.logo-ring {
+  position: absolute; inset: 0; border-radius: 50%;
+  border: 3px solid var(--yellow);
+  box-shadow: 0 0 30px rgba(255, 205, 0, 0.35), inset 0 0 30px rgba(255, 205, 0, 0.15);
+  animation: ring-in 0.9s ease-out 0.25s both, ring-pulse 2.4s ease-out 1.3s infinite;
+}
+.logo-ring::before {
+  content: ""; position: absolute; inset: -12px; border-radius: 50%;
+  border: 3px dashed rgba(255, 205, 0, 0.55);
+  animation: spin 14s linear infinite;
+}
+@keyframes logo-in {
+  0% { transform: scale(0.2) rotate(-25deg); opacity: 0; }
+  60% { opacity: 1; }
+  100% { transform: scale(1) rotate(0); opacity: 1; }
+}
+@keyframes logo-idle {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  25% { transform: translateY(-6px) rotate(-2deg); }
+  75% { transform: translateY(3px) rotate(2deg); }
+}
+@keyframes ring-in { from { transform: scale(0.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes ring-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(255, 205, 0, 0.45), 0 0 30px rgba(255, 205, 0, 0.35); }
+  100% { box-shadow: 0 0 0 28px rgba(255, 205, 0, 0), 0 0 30px rgba(255, 205, 0, 0.35); }
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.hero-title { margin: 10px 0 6px; font-family: var(--display); font-weight: 800; font-style: italic; text-transform: uppercase; line-height: 0.9; }
+.hero-title .line1 { display: block; font-size: clamp(40px, 9vw, 84px); animation: slide-in 0.7s ease-out 0.7s both; }
+.hero-title .line2 { display: block; font-size: clamp(22px, 4.5vw, 40px); color: var(--yellow); letter-spacing: 6px; animation: slide-in 0.7s ease-out 0.9s both; }
+@keyframes slide-in { from { transform: translateX(-40px) skewX(-12deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.hero-tag { color: var(--muted); margin: 6px 0 22px; animation: fade-up 0.6s ease-out 1.1s both; }
+@keyframes fade-up { from { transform: translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+.hero-nav { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; animation: fade-up 0.6s ease-out 1.3s both; }
+.btn {
+  font-family: var(--display); font-weight: 800; font-style: italic; text-transform: uppercase; letter-spacing: 1px;
+  font-size: 18px; padding: 10px 20px; border-radius: 4px;
+  color: var(--text); border: 2px solid var(--line); background: rgba(20, 20, 20, 0.8);
+  transition: transform 0.15s, border-color 0.15s, color 0.15s;
+}
+.btn:hover { text-decoration: none; border-color: var(--yellow); color: var(--yellow); transform: translateY(-2px); }
+.btn-primary { background: var(--yellow); color: var(--black); border-color: var(--yellow); }
+.btn-primary:hover { color: var(--black); box-shadow: 0 6px 24px rgba(255, 205, 0, 0.35); }
+
+/* Speed streaks */
+.streaks { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.streaks span {
+  position: absolute; left: -40%; height: 2px; width: 35%;
+  background: linear-gradient(90deg, transparent, rgba(255, 205, 0, 0.55), transparent);
+  animation: streak 3.2s linear infinite;
+}
+.streaks span:nth-child(1) { top: 14%; animation-delay: 0s; }
+.streaks span:nth-child(2) { top: 31%; animation-delay: 1.1s; animation-duration: 2.6s; }
+.streaks span:nth-child(3) { top: 52%; animation-delay: 0.5s; animation-duration: 3.8s; }
+.streaks span:nth-child(4) { top: 68%; animation-delay: 2s; }
+.streaks span:nth-child(5) { top: 83%; animation-delay: 1.6s; animation-duration: 2.9s; }
+.streaks span:nth-child(6) { top: 92%; animation-delay: 0.2s; animation-duration: 4.2s; }
+@keyframes streak { to { transform: translateX(420%); } }
+
+/* Floating racer names */
+.floaters { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.floater {
+  position: absolute; bottom: -60px;
+  font-family: var(--display); font-weight: 800; font-style: italic; text-transform: uppercase;
+  white-space: nowrap; color: rgba(244, 244, 244, 0.55);
+  translate: -50% 0;
+  animation: float-up var(--dur, 18s) linear var(--delay, 0s) infinite;
+  will-change: transform;
+}
+@media (max-width: 760px) {
+  .floater { opacity: 0.45; font-size: 15px !important; }
+  .floater.top { font-size: 19px !important; }
+}
+.floater b { color: var(--yellow); margin-right: 6px; }
+.floater.top { color: var(--yellow); text-shadow: 0 0 18px rgba(255, 205, 0, 0.45); }
+.floater.top b { color: var(--text); }
+@keyframes float-up {
+  0% { transform: translate(0, 0); opacity: 0; }
+  8% { opacity: 1; }
+  50% { transform: translate(var(--sway, 30px), -55vh); }
+  92% { opacity: 1; }
+  100% { transform: translate(0, -115vh); opacity: 0; }
+}
+
+/* Computers set to "reduce motion" (common on school PCs) get a calmer version:
+   the logo fades in, names drift slowly, and nothing spins, flashes or streaks. */
+@media (prefers-reduced-motion: reduce) {
+  .hero-logo { animation: fade-in 1s ease-out both; }
+  .logo-ring { animation: fade-in 1s ease-out both; }
+  .logo-ring::before, .streaks span { animation: none; }
+  .streaks { display: none; }
+  .floater { animation-duration: calc(var(--dur, 18s) * 1.8); }
+}
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+  </style>
 </head>
 <body data-page="home" class="home">
   <div class="checker" aria-hidden="true"></div>
@@ -45,8 +207,149 @@
   </main>
 
   <div class="checker" aria-hidden="true"></div>
-  <div id="app" hidden></div>
-  <footer id="footer" hidden></footer>
-  <script src="assets/app.js?v=8"></script>
+  <script>
+// Home page script, built into this page so it works on its own.
+const DATA_URL = "data/lap-times.csv";
+const esc = (s) =>
+  String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+function parseCSV(text) {
+  const rows = [];
+  let row = [], field = "", inQuotes = false;
+  text = text.replace(/^﻿/, "");
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (inQuotes) {
+      if (c === '"') {
+        if (text[i + 1] === '"') { field += '"'; i++; }
+        else inQuotes = false;
+      } else field += c;
+    } else if (c === '"') inQuotes = true;
+    else if (c === ",") { row.push(field); field = ""; }
+    else if (c === "\n" || c === "\r") {
+      if (c === "\r" && text[i + 1] === "\n") i++;
+      row.push(field); rows.push(row); row = []; field = "";
+    } else field += c;
+  }
+  if (field !== "" || row.length) { row.push(field); rows.push(row); }
+  return rows.filter((r) => r.some((v) => v.trim() !== ""));
+}
+
+function parseDate(s) {
+  s = String(s || "").trim();
+  if (!s) return null;
+  let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (m) return new Date(+m[1], +m[2] - 1, +m[3]);
+  m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
+  if (m) return new Date(+m[3] < 100 ? 2000 + +m[3] : +m[3], +m[1] - 1, +m[2]);
+  const d = new Date(s);
+  return isNaN(d) ? null : d;
+}
+
+function parseTime(min, sec, lapTime, totalSec) {
+  const mi = parseFloat(min), se = parseFloat(sec);
+  if (isFinite(se)) return (isFinite(mi) ? mi : 0) * 60 + se;
+  const ts = parseFloat(totalSec);
+  if (isFinite(ts)) return ts;
+  const m = String(lapTime || "").match(/^(\d+):(\d+(?:\.\d+)?)$/);
+  return m ? +m[1] * 60 + +m[2] : NaN;
+}
+
+async function loadLaps() {
+  const res = await fetch(DATA_URL, { cache: "no-store" });
+  if (!res.ok) throw new Error(`Couldn't load ${DATA_URL} (HTTP ${res.status}).`);
+  const rows = parseCSV(await res.text());
+  if (rows.length < 2) return [];
+  const head = rows[0].map((h) => h.trim().toLowerCase());
+  const col = (name) => head.indexOf(name);
+  const need = ["racer", "track", "car"];
+  const missing = need.filter((n) => col(n) < 0);
+  if (missing.length) throw new Error(`lap-times.csv is missing column(s): ${missing.join(", ")}. Export the "Lap Times" tab from the spreadsheet.`);
+
+  const get = (r, name) => (col(name) >= 0 ? (r[col(name)] ?? "").trim() : "");
+  const bad = new Set(["", "unknown id", "not on students tab", "#n/a"]);
+  return rows.slice(1).map((r, i) => {
+    const time = parseTime(get(r, "min"), get(r, "sec"), get(r, "lap time"), get(r, "total sec"));
+    return {
+      id: i,
+      date: parseDate(get(r, "date")),
+      racer: get(r, "racer"),
+      track: get(r, "track"),
+      car: get(r, "car"),
+      setting: get(r, "setting") || "—",
+      clean: /^(true|yes|y|1|x|✓)$/i.test(get(r, "clean lap")),
+      time,
+    };
+  }).filter((l) => !bad.has(l.racer.toLowerCase()) && !bad.has(l.track.toLowerCase()) && !bad.has(l.car.toLowerCase()) && isFinite(l.time) && l.time > 0);
+}
+
+/* ---------- Ranking ---------- */
+// Best clean lap per racer from a list of laps, fastest first.
+function bestPerRacer(laps) {
+  const best = new Map();
+  for (const l of laps) {
+    if (!l.clean) continue;
+    const cur = best.get(l.racer);
+    if (!cur || l.time < cur.time) best.set(l.racer, l);
+  }
+  return [...best.values()].sort((a, b) => a.time - b.time);
+}
+const uniq = (arr) => [...new Set(arr)].sort((a, b) => a.localeCompare(b));
+
+function pageHome(laps) {
+  const box = document.getElementById("floaters");
+  if (!box) return;
+  const clean = laps.filter((l) => l.clean);
+  // Each racer's best finish across every track + car ranking.
+  const best = new Map();
+  const combos = new Set(clean.map((l) => l.track + "\u0000" + l.car));
+  for (const k of combos) {
+    const [t, c] = k.split("\u0000");
+    bestPerRacer(clean.filter((l) => l.track === t && l.car === c)).forEach((l, i) => {
+      const cur = best.get(l.racer);
+      if (!cur || i + 1 < cur) best.set(l.racer, i + 1);
+    });
+  }
+  const top = [...best.entries()].filter(([, pos]) => pos <= 10).sort((a, b) => a[1] - b[1]).slice(0, 18);
+  if (!top.length) return;
+
+  // Repeat names so the screen stays busy, then scatter them.
+  // Each name gets a side (left/right band on wide screens) and a spot within it.
+  const count = Math.max(14, top.length);
+  const lanes = Array.from({ length: count }, (_, i) => ({ side: i % 2 ? "R" : "L", t: ((Math.floor(i / 2) + 0.5) / Math.ceil(count / 2)) }));
+  lanes.forEach((l) => (l.t = Math.random()));
+  box.innerHTML = lanes.map((x, i) => {
+    const [name, pos] = top[i % top.length];
+    const size = pos === 1 ? 30 : pos <= 3 ? 25 : 19 + Math.random() * 3;
+    // Names on the same side share one speed and are spaced evenly in time,
+    // so they never pile up on top of each other.
+    const perSide = Math.ceil(count / 2);
+    const k = Math.floor(i / 2);
+    const dur = 22;
+
+    return `<div class="floater${pos <= 3 ? " top" : ""}" data-side="${x.side}" data-t="${x.t.toFixed(3)}" style="font-size:${size.toFixed(0)}px;--dur:${dur}s;--delay:${(-(k / perSide + (x.side === "R" ? 0.5 / perSide : 0)) * dur).toFixed(2)}s;--sway:${(Math.random() * 60 - 30).toFixed(0)}px"><b>P${pos}</b>${esc(name)}</div>`;
+  }).join("");
+
+  // Keep every name fully on screen, and on wide screens inside its side band
+  // so the logo, title and buttons in the middle stay clear.
+  const place = () => {
+    const w = box.clientWidth;
+    const wide = w > 760;
+    box.querySelectorAll(".floater").forEach((el) => {
+      const half = el.offsetWidth / 2 + 34; // room for the sway
+      let lo = 8, hi = w - 8;
+      if (wide) [lo, hi] = el.dataset.side === "L" ? [8, w * 0.31] : [w * 0.69, w - 8];
+      const room = hi - lo - 2 * half;
+      const px = room > 0 ? lo + half + +el.dataset.t * room : (lo + hi) / 2;
+      el.style.left = px + "px";
+    });
+  };
+  place();
+  addEventListener("resize", place);
+  document.fonts && document.fonts.ready.then(place);
+}
+
+loadLaps().then(pageHome).catch((e) => console.warn("Racer names not loaded:", e.message));
+</script>
 </body>
 </html>
