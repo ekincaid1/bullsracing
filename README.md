@@ -49,6 +49,23 @@ The track, car and preset menus fill in automatically from the laps, so adding a
 | `records.html` | Fastest clean lap on each track, plus the best time in each car |
 | `racers.html` | Every racer; `racers.html?r=NAME` shows that racer's PBs and recent laps |
 | `assets/style.css` | Black & yellow theme (colors are at the top of the file) |
+| `data/cars.csv` | Web address of a photo for each car, plus its credit link |
 | `assets/logo.png`, `assets/favicon.png` | Brashear Bulls logo (header and browser tab) |
 | `assets/app.js` | Reads the CSV and builds the pages |
 | `data/lap-times.csv` | Your lap data (starts with sample laps; replace it) |
+
+---
+
+## Car photos
+
+`data/cars.csv` lists a photo for each car. To add or change one:
+1. Find a photo of the car on Wikimedia Commons (commons.wikimedia.org): every photo there is free to reuse with credit.
+2. Copy the page address of the file, e.g. `https://commons.wikimedia.org/wiki/File:Some_car.jpg`.
+3. Add a line to `data/cars.csv`:
+   - **Car**: exactly as it's spelled in the spreadsheet
+   - **Photo URL**: the same address with `wiki/File:` changed to `wiki/Special:FilePath/`, and `?width=1280` added at the end
+   - **Credit**: `Photo: Wikimedia Commons`
+   - **Credit URL**: the file page address from step 2
+4. Upload the edited `cars.csv` to the `data` folder.
+
+You can also upload your own photo to `assets/cars/` instead (see the README there).

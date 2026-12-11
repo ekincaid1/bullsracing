@@ -179,6 +179,14 @@ select:focus, input:focus { outline: 2px solid var(--yellow); outline-offset: 1p
   padding: 4px 14px 4px 12px;
   clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
 }
+.photo-credit {
+  position: absolute; right: 6px; bottom: 6px;
+  background: rgba(10, 10, 10, 0.75); color: var(--muted);
+  font-size: 11px; padding: 2px 6px; border-radius: 3px;
+  text-decoration: none;
+}
+.photo-credit:hover { color: var(--yellow); }
+.card .car-media { z-index: 1; }
 .car-banner {
   aspect-ratio: 16 / 7; max-height: 320px; width: 100%;
   border: 1px solid var(--line); border-bottom: 4px solid var(--yellow);

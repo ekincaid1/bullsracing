@@ -31,20 +31,45 @@ function racerUrl(name) {
 }
 
 /* ---------- Car photos ----------
- * Put a photo for each car in assets/cars/, named after the car:
- * "Mazda Miata NA '90" -> assets/cars/mazda-miata-na-90.jpg
- * If there's no photo for a car, nothing is shown.
+ * 1. data/cars.csv can give a photo web address (and a credit link) for each car.
+ * 2. Otherwise a file in assets/cars/ named after the car is used:
+ *    "Mazda Miata NA '90" -> assets/cars/mazda-miata-na-90.jpg
+ * If a car has neither, no photo is shown.
  */
+const CARS_URL = "data/cars.csv";
+let CAR_PHOTOS = new Map();
+
+async function loadCarPhotos() {
+  try {
+    const res = await fetch(CARS_URL, { cache: "no-store" });
+    if (!res.ok) return;
+    const rows = parseCSV(await res.text());
+    const head = rows[0].map((h) => h.trim().toLowerCase());
+    const ci = (n) => head.indexOf(n);
+    for (const r of rows.slice(1)) {
+      const car = (r[ci("car")] || "").trim();
+      const photo = (r[ci("photo url")] || "").trim();
+      if (car && /^https?:\/\//.test(photo)) {
+        CAR_PHOTOS.set(car.toLowerCase(), { photo, credit: (r[ci("credit url")] || "").trim(), by: (r[ci("credit")] || "").trim() });
+      }
+    }
+  } catch (e) { /* photos are optional */ }
+}
+
 function carSlug(name) {
   return String(name).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
     .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 }
 function carPhoto(name, cls = "") {
   const slug = carSlug(name);
+  const web = CAR_PHOTOS.get(String(name).toLowerCase());
+  const src = web ? web.photo : `assets/cars/${slug}.jpg`;
+  const credit = web && web.credit
+    ? `<a class="photo-credit" href="${esc(web.credit)}" target="_blank" rel="noopener">${esc(web.by || "Photo credit")}</a>` : "";
   return `<figure class="car-media ${cls}">
-    <img src="assets/cars/${slug}.jpg" alt="${esc(name)}" loading="lazy"
-      onerror="if(!this.dataset.png){this.dataset.png=1;this.src='assets/cars/${slug}.png'}else{this.closest('.car-media').remove()}">
-    <figcaption>${esc(name)}</figcaption>
+    <img src="${esc(src)}" alt="${esc(name)}" loading="lazy" referrerpolicy="no-referrer"
+      onerror="if(!this.dataset.tried){this.dataset.tried=1;this.src='assets/cars/${slug}.jpg'}else{this.closest('.car-media').remove()}">
+    <figcaption>${esc(name)}</figcaption>${credit}
   </figure>`;
 }
 
@@ -370,7 +395,7 @@ function pageRacers(laps) {
 (async function () {
   const page = document.body.dataset.page;
   try {
-    const laps = await loadLaps();
+    const [laps] = await Promise.all([loadLaps(), loadCarPhotos()]);
     renderFooter(laps);
     ({ leaderboard: pageLeaderboard, records: pageRecords, racers: pageRacers })[page](laps);
   } catch (err) {
