@@ -516,22 +516,39 @@ function pageHome(laps) {
   if (!top.length) return;
 
   // Repeat names so the screen stays busy, then scatter them.
-  // On wide screens names travel up the sides, leaving the logo and buttons clear.
-  const wide = window.innerWidth > 760;
+  // Each name gets a side (left/right band on wide screens) and a spot within it.
   const count = Math.max(14, top.length);
-  const lanes = Array.from({ length: count }, (_, i) => {
-    const f = (i + 0.5) / count;
-    if (!wide) return 0.18 + f * 0.64;
-    const half = f < 0.5 ? f * 2 : (f - 0.5) * 2;
-    return f < 0.5 ? 0.05 + half * 0.25 : 0.70 + half * 0.25;
-  });
-  lanes.sort(() => Math.random() - 0.5);
+  const lanes = Array.from({ length: count }, (_, i) => ({ side: i % 2 ? "R" : "L", t: ((Math.floor(i / 2) + 0.5) / Math.ceil(count / 2)) }));
+  lanes.forEach((l) => (l.t = Math.random()));
   box.innerHTML = lanes.map((x, i) => {
     const [name, pos] = top[i % top.length];
-    const size = pos === 1 ? 34 : pos <= 3 ? 27 : 20 + Math.random() * 4;
-    const dur = 14 + Math.random() * 12;
-    return `<div class="floater${pos <= 3 ? " top" : ""}" style="left:${(x * 100).toFixed(1)}%;font-size:${size.toFixed(0)}px;--dur:${dur.toFixed(1)}s;--delay:${(-Math.random() * dur).toFixed(1)}s;--sway:${(Math.random() * 80 - 40).toFixed(0)}px"><b>P${pos}</b>${esc(name)}</div>`;
+    const size = pos === 1 ? 30 : pos <= 3 ? 25 : 19 + Math.random() * 3;
+    // Names on the same side share one speed and are spaced evenly in time,
+    // so they never pile up on top of each other.
+    const perSide = Math.ceil(count / 2);
+    const k = Math.floor(i / 2);
+    const dur = 22;
+
+    return `<div class="floater${pos <= 3 ? " top" : ""}" data-side="${x.side}" data-t="${x.t.toFixed(3)}" style="font-size:${size.toFixed(0)}px;--dur:${dur}s;--delay:${(-(k / perSide + (x.side === "R" ? 0.5 / perSide : 0)) * dur).toFixed(2)}s;--sway:${(Math.random() * 60 - 30).toFixed(0)}px"><b>P${pos}</b>${esc(name)}</div>`;
   }).join("");
+
+  // Keep every name fully on screen, and on wide screens inside its side band
+  // so the logo, title and buttons in the middle stay clear.
+  const place = () => {
+    const w = box.clientWidth;
+    const wide = w > 760;
+    box.querySelectorAll(".floater").forEach((el) => {
+      const half = el.offsetWidth / 2 + 34; // room for the sway
+      let lo = 8, hi = w - 8;
+      if (wide) [lo, hi] = el.dataset.side === "L" ? [8, w * 0.31] : [w * 0.69, w - 8];
+      const room = hi - lo - 2 * half;
+      const px = room > 0 ? lo + half + +el.dataset.t * room : (lo + hi) / 2;
+      el.style.left = px + "px";
+    });
+  };
+  place();
+  addEventListener("resize", place);
+  document.fonts && document.fonts.ready.then(place);
 }
 
 /* ---------- Boot ---------- */

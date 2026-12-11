@@ -513,8 +513,8 @@ body.home { min-height: 100vh; min-height: 100svh; display: flex; flex-direction
 }
 .hero-center { position: relative; z-index: 3; text-align: center; display: flex; flex-direction: column; align-items: center; }
 .hero-center::before {
-  content: ""; position: absolute; z-index: -1; inset: -40px -60px;
-  background: radial-gradient(ellipse at center, rgba(10, 10, 10, 0.92) 45%, rgba(10, 10, 10, 0) 72%);
+  content: ""; position: absolute; z-index: -1; inset: -50px -110px;
+  background: radial-gradient(ellipse at center, rgba(10, 10, 10, 0.97) 52%, rgba(10, 10, 10, 0) 74%);
 }
 
 /* Logo entrance + idle motion */
@@ -610,8 +610,13 @@ body.home { min-height: 100vh; min-height: 100svh; display: flex; flex-direction
   100% { transform: translate(0, -115vh); opacity: 0; }
 }
 
+/* Computers set to "reduce motion" (common on school PCs) get a calmer version:
+   the logo fades in, names drift slowly, and nothing spins, flashes or streaks. */
 @media (prefers-reduced-motion: reduce) {
-  .hero *, .hero *::before { animation: none !important; }
-  .floater { position: static; display: inline-block; margin: 4px 10px; opacity: 0.6; }
-  .floaters { position: absolute; top: auto; bottom: 16px; text-align: center; }
+  .hero-logo { animation: fade-in 1s ease-out both; }
+  .logo-ring { animation: fade-in 1s ease-out both; }
+  .logo-ring::before, .streaks span { animation: none; }
+  .streaks { display: none; }
+  .floater { animation-duration: calc(var(--dur, 18s) * 1.8); }
 }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
