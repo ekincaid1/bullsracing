@@ -47,6 +47,7 @@ The track, car and preset menus fill in automatically from the laps, so adding a
 | --- | --- |
 | `index.html` | Leaderboard: pick track, car and preset, see the podium and full ranking |
 | `records.html` | Fastest clean lap on each track, plus the best time in each car |
+| `cars.html` | The garage: every car with its photo; tap one for its records on each track |
 | `racers.html` | Every racer; `racers.html?r=NAME` shows that racer's PBs and recent laps |
 | `assets/style.css` | Black & yellow theme (colors are at the top of the file) |
 | `data/cars.csv` | Web address of a photo for each car, plus its credit link |
@@ -58,11 +59,12 @@ The track, car and preset menus fill in automatically from the laps, so adding a
 
 ## Car photos
 
-`data/cars.csv` lists a photo for each car. To add or change one:
+`data/cars.csv` lists a photo and description for each car (shown on the Cars page). To add or change one:
 1. Find a photo of the car on Wikimedia Commons (commons.wikimedia.org): every photo there is free to reuse with credit.
 2. Copy the page address of the file, e.g. `https://commons.wikimedia.org/wiki/File:Some_car.jpg`.
 3. Add a line to `data/cars.csv`:
    - **Car**: exactly as it's spelled in the spreadsheet
+   - **Description**: optional specs line, shown under the car's name
    - **Photo URL**: the same address with `wiki/File:` changed to `wiki/Special:FilePath/`, and `?width=1280` added at the end
    - **Credit**: `Photo: Wikimedia Commons`
    - **Credit URL**: the file page address from step 2
