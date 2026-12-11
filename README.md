@@ -47,6 +47,7 @@ The track, car and preset menus fill in automatically from the laps, so adding a
 | --- | --- |
 | `index.html` | Home page: animated Bulls logo with top racers' names floating by (no stats) |
 | `leaderboard.html` | Leaderboard: pick track, car and preset, see the podium and full ranking |
+| `standings.html` | Overall points: every racer's total, with their position and points in each race |
 | `records.html` | Fastest clean lap on each track, plus the best time in each car |
 | `cars.html` | The garage: every car with its photo; tap one for its records on each track |
 | `racers.html` | Every racer; `racers.html?r=NAME` shows that racer's PBs and recent laps |

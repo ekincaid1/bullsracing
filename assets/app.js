@@ -159,6 +159,7 @@ async function loadLaps() {
       car: get(r, "car"),
       setting: get(r, "setting") || "—",
       clean: /^(true|yes|y|1|x|✓)$/i.test(get(r, "clean lap")),
+      noPoints: /^(true|yes|y|1|x|✓)$/i.test(get(r, "no points")),
       time,
     };
   }).filter((l) => !bad.has(l.racer.toLowerCase()) && !bad.has(l.track.toLowerCase()) && !bad.has(l.car.toLowerCase()) && isFinite(l.time) && l.time > 0);
@@ -475,6 +476,87 @@ function pageCars(laps) {
     ${trackCards.length ? `<div class="cards">${trackCards.join("")}</div>` : emptyState("No laps in this car yet", "Records appear after the first clean lap.")}`;
 }
 
+/* ---------- Page: Standings (overall points) ----------
+ * Every course + car combination is one "race". Racers are ranked by their best
+ * clean lap in it; racers marked No Points are skipped when handing out positions.
+ * Positions 1-20 score from the scale below (same as the spreadsheet's Points Scale).
+ */
+const POINTS_SCALE = [25, 22, 20, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2];
+
+function computeStandings(laps) {
+  const clean = laps.filter((l) => l.clean);
+  const noPoints = new Set(laps.filter((l) => l.noPoints).map((l) => l.racer));
+  // Races in the order they were first run.
+  const firstRun = new Map();
+  for (const l of clean) {
+    const k = l.track + "\u0000" + l.car;
+    const d = l.date ? +l.date : Infinity;
+    if (!firstRun.has(k) || d < firstRun.get(k)) firstRun.set(k, d);
+  }
+  const races = [...firstRun.entries()].sort((a, b) => a[1] - b[1]).map(([k]) => {
+    const [track, car] = k.split("\u0000");
+    const field = bestPerRacer(clean.filter((l) => l.track === track && l.car === car)).filter((l) => !noPoints.has(l.racer));
+    const results = new Map(field.map((l, i) => [l.racer, { pos: i + 1, pts: POINTS_SCALE[i] || 0, time: l.time }]));
+    return { track, car, results, entrants: field.length };
+  });
+  const racers = new Map();
+  for (const race of races) {
+    for (const [name, r] of race.results) {
+      if (!racers.has(name)) racers.set(name, { name, pts: 0, wins: 0, podiums: 0, top20: 0, best: Infinity });
+      const s = racers.get(name);
+      s.pts += r.pts;
+      if (r.pos === 1) s.wins++;
+      if (r.pos <= 3) s.podiums++;
+      if (r.pos <= 20) s.top20++;
+      s.best = Math.min(s.best, r.pos);
+    }
+  }
+  const table = [...racers.values()].filter((s) => s.pts > 0)
+    .sort((a, b) => b.pts - a.pts || b.wins - a.wins || b.podiums - a.podiums || a.best - b.best || a.name.localeCompare(b.name));
+  // Shared rank on a full tie.
+  table.forEach((s, i) => {
+    const p = table[i - 1];
+    s.rank = p && p.pts === s.pts && p.wins === s.wins && p.podiums === s.podiums && p.best === s.best ? p.rank : i + 1;
+  });
+  return { races, table, noPoints };
+}
+
+function pageStandings(laps) {
+  const app = $("#app");
+  const { races, table, noPoints } = computeStandings(laps);
+  if (!table.length) { app.innerHTML = emptyState("No points yet", "Points appear after the first race."); return; }
+  const leader = table[0];
+  const short = (s) => esc(s.replace(/\s*-\s*/g, " ").replace(/\s*\(.*?\)\s*/g, " ").trim());
+
+  app.innerHTML = `
+    ${stats([[leader.name, `Leader · ${leader.pts} pts`], [races.length, races.length === 1 ? "Race" : "Races"], [table.length, "Racers with points"]])}
+    <div class="table-wrap standings-wrap"><table class="standings">
+      <thead><tr>
+        <th>Pos</th><th>Racer</th><th class="num">Points</th>
+        <th class="num hide-sm">Wins</th><th class="num hide-sm">Podiums</th>
+        ${races.map((r) => `<th class="race-col"><a href="leaderboard.html#track=${encodeURIComponent(r.track)}&car=${encodeURIComponent(r.car)}">${short(r.track)}</a><span>${esc(r.car)}</span></th>`).join("")}
+      </tr></thead>
+      <tbody>${table.map((s) => `
+        <tr class="pos-${s.rank}">
+          <td class="pos-cell"><span class="pos-badge">${s.rank}</span></td>
+          <td><a class="racer-link" href="${racerUrl(s.name)}">${esc(s.name)}</a></td>
+          <td class="num points-cell">${s.pts}</td>
+          <td class="num hide-sm">${s.wins || "–"}</td>
+          <td class="num hide-sm">${s.podiums || "–"}</td>
+          ${races.map((r) => {
+            const res = r.results.get(s.name);
+            if (!res) return `<td class="race-cell muted">–</td>`;
+            return `<td class="race-cell${res.pos <= 3 ? " r" + res.pos : ""}"><b>P${res.pos}</b><span>${res.pts ? res.pts + " pts" : "0"}</span></td>`;
+          }).join("")}
+        </tr>`).join("")}
+      </tbody>
+    </table></div>
+    <p class="muted" style="font-size:14px;margin-top:14px">
+      Each course + car is one race, scored by your best clean lap. Points for P1–P20: ${POINTS_SCALE.join(", ")}.
+      ${noPoints.size ? `Not scored (shown on lap leaderboards only): ${[...noPoints].map(esc).join(", ")}.` : ""}
+    </p>`;
+}
+
 /* ---------- Page: Home (splash) ---------- */
 function pageHome(laps) {
   const box = document.getElementById("floaters");
@@ -535,7 +617,7 @@ function pageHome(laps) {
   try {
     const [laps] = await Promise.all([loadLaps(), loadCarPhotos()]);
     if (document.getElementById("footer")) renderFooter(laps);
-    ({ leaderboard: pageLeaderboard, records: pageRecords, racers: pageRacers, cars: pageCars, home: pageHome })[page](laps);
+    ({ leaderboard: pageLeaderboard, records: pageRecords, racers: pageRacers, cars: pageCars, home: pageHome, standings: pageStandings })[page](laps);
   } catch (err) {
     console.error(err);
     showError(err);
