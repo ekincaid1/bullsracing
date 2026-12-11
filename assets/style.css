@@ -168,6 +168,65 @@ select, input[type="search"] {
 input[type="search"] { background-image: none; padding-right: 12px; }
 select:focus, input:focus { outline: 2px solid var(--yellow); outline-offset: 1px; }
 
+/* ---------- Car photos ---------- */
+.car-media { margin: 0; position: relative; overflow: hidden; background: var(--surface); }
+.car-media img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.car-media figcaption {
+  position: absolute; left: 0; bottom: 0;
+  background: var(--yellow); color: var(--black);
+  font-family: var(--display); font-weight: 800; font-style: italic; text-transform: uppercase;
+  font-size: 15px; letter-spacing: 0.5px;
+  padding: 4px 14px 4px 12px;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+}
+.photo-credit {
+  position: absolute; right: 6px; bottom: 6px;
+  background: rgba(10, 10, 10, 0.75); color: var(--muted);
+  font-size: 11px; padding: 2px 6px; border-radius: 3px;
+  text-decoration: none;
+}
+.photo-credit:hover { color: var(--yellow); }
+.card .car-media { z-index: 1; }
+.car-banner {
+  aspect-ratio: 16 / 7; max-height: 320px; width: 100%;
+  border: 1px solid var(--line); border-bottom: 4px solid var(--yellow);
+  border-radius: var(--radius); margin-bottom: 24px;
+}
+.car-banner figcaption { font-size: 18px; padding: 6px 18px 6px 14px; }
+.car-card {
+  aspect-ratio: 16 / 9; margin: -16px -16px 14px;
+  border-bottom: 3px solid var(--yellow);
+}
+.car-card figcaption { font-size: 13px; }
+
+.car-media.no-photo {
+  background:
+    linear-gradient(160deg, rgba(255, 205, 0, 0.08), transparent 60%),
+    repeating-conic-gradient(#1f1f1f 0 25%, #171717 0 50%) 0 0 / 28px 28px;
+}
+
+/* ---------- Car grid (Cars page) ---------- */
+.car-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
+}
+.car-tile {
+  display: block;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  color: var(--text);
+  transition: border-color 0.15s, transform 0.15s;
+}
+.car-tile:hover { border-color: var(--yellow); text-decoration: none; transform: translateY(-2px); }
+.car-thumb { aspect-ratio: 16 / 9; border-bottom: 3px solid var(--yellow); }
+.car-thumb figcaption, .no-caption figcaption { display: none; }
+.car-tile-body { padding: 12px 14px 14px; }
+.car-tile .name { font-family: var(--display); font-weight: 800; font-size: 22px; line-height: 1.15; text-transform: uppercase; }
+.car-tile .sub { color: var(--muted); font-size: 14px; }
+
 /* ---------- Podium ---------- */
 .podium {
   display: grid;
@@ -421,7 +480,8 @@ footer {
   .header-inner { padding: 10px 16px; }
   .brand-text { font-size: 19px; }
   nav { width: 100%; }
-  nav a { flex: 1; text-align: center; padding: 6px 4px; font-size: 15px; }
+  nav { flex-wrap: nowrap; gap: 2px; }
+  nav a { flex: 1 1 auto; text-align: center; padding: 6px 6px; font-size: 14px; letter-spacing: 0.5px; }
   .hide-sm { display: none; }
   td, th { padding: 10px 8px; }
   .podium { gap: 6px; }
@@ -435,3 +495,128 @@ footer {
   .p3 .block { height: 42px; }
   .cards { grid-template-columns: 1fr; }
 }
+
+/* ================= Home (splash) page ================= */
+body.home { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; overflow-x: hidden; }
+.hero {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  padding: 48px 16px;
+  max-width: none;
+  margin: 0;
+  background:
+    radial-gradient(ellipse at 50% 45%, rgba(255, 205, 0, 0.12), transparent 55%),
+    var(--black);
+}
+.hero-center { position: relative; z-index: 3; text-align: center; display: flex; flex-direction: column; align-items: center; }
+.hero-center::before {
+  content: ""; position: absolute; z-index: -1; inset: -50px -110px;
+  background: radial-gradient(ellipse at center, rgba(10, 10, 10, 0.97) 52%, rgba(10, 10, 10, 0) 74%);
+}
+
+/* Logo entrance + idle motion */
+.logo-stage { position: relative; width: min(260px, 58vw); aspect-ratio: 1; display: grid; place-items: center; margin-bottom: 8px; }
+.hero-logo {
+  width: 88%; height: auto; position: relative; z-index: 2;
+  filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.5)) drop-shadow(0 0 24px rgba(255, 205, 0, 0.35));
+  animation: logo-in 1.1s cubic-bezier(.2, 1.4, .4, 1) both, logo-idle 4s ease-in-out 1.2s infinite;
+}
+.logo-ring {
+  position: absolute; inset: 0; border-radius: 50%;
+  border: 3px solid var(--yellow);
+  box-shadow: 0 0 30px rgba(255, 205, 0, 0.35), inset 0 0 30px rgba(255, 205, 0, 0.15);
+  animation: ring-in 0.9s ease-out 0.25s both, ring-pulse 2.4s ease-out 1.3s infinite;
+}
+.logo-ring::before {
+  content: ""; position: absolute; inset: -12px; border-radius: 50%;
+  border: 3px dashed rgba(255, 205, 0, 0.55);
+  animation: spin 14s linear infinite;
+}
+@keyframes logo-in {
+  0% { transform: scale(0.2) rotate(-25deg); opacity: 0; }
+  60% { opacity: 1; }
+  100% { transform: scale(1) rotate(0); opacity: 1; }
+}
+@keyframes logo-idle {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  25% { transform: translateY(-6px) rotate(-2deg); }
+  75% { transform: translateY(3px) rotate(2deg); }
+}
+@keyframes ring-in { from { transform: scale(0.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes ring-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(255, 205, 0, 0.45), 0 0 30px rgba(255, 205, 0, 0.35); }
+  100% { box-shadow: 0 0 0 28px rgba(255, 205, 0, 0), 0 0 30px rgba(255, 205, 0, 0.35); }
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.hero-title { margin: 10px 0 6px; font-family: var(--display); font-weight: 800; font-style: italic; text-transform: uppercase; line-height: 0.9; }
+.hero-title .line1 { display: block; font-size: clamp(40px, 9vw, 84px); animation: slide-in 0.7s ease-out 0.7s both; }
+.hero-title .line2 { display: block; font-size: clamp(22px, 4.5vw, 40px); color: var(--yellow); letter-spacing: 6px; animation: slide-in 0.7s ease-out 0.9s both; }
+@keyframes slide-in { from { transform: translateX(-40px) skewX(-12deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.hero-tag { color: var(--muted); margin: 6px 0 22px; animation: fade-up 0.6s ease-out 1.1s both; }
+@keyframes fade-up { from { transform: translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+.hero-nav { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; animation: fade-up 0.6s ease-out 1.3s both; }
+.btn {
+  font-family: var(--display); font-weight: 800; font-style: italic; text-transform: uppercase; letter-spacing: 1px;
+  font-size: 18px; padding: 10px 20px; border-radius: 4px;
+  color: var(--text); border: 2px solid var(--line); background: rgba(20, 20, 20, 0.8);
+  transition: transform 0.15s, border-color 0.15s, color 0.15s;
+}
+.btn:hover { text-decoration: none; border-color: var(--yellow); color: var(--yellow); transform: translateY(-2px); }
+.btn-primary { background: var(--yellow); color: var(--black); border-color: var(--yellow); }
+.btn-primary:hover { color: var(--black); box-shadow: 0 6px 24px rgba(255, 205, 0, 0.35); }
+
+/* Speed streaks */
+.streaks { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.streaks span {
+  position: absolute; left: -40%; height: 2px; width: 35%;
+  background: linear-gradient(90deg, transparent, rgba(255, 205, 0, 0.55), transparent);
+  animation: streak 3.2s linear infinite;
+}
+.streaks span:nth-child(1) { top: 14%; animation-delay: 0s; }
+.streaks span:nth-child(2) { top: 31%; animation-delay: 1.1s; animation-duration: 2.6s; }
+.streaks span:nth-child(3) { top: 52%; animation-delay: 0.5s; animation-duration: 3.8s; }
+.streaks span:nth-child(4) { top: 68%; animation-delay: 2s; }
+.streaks span:nth-child(5) { top: 83%; animation-delay: 1.6s; animation-duration: 2.9s; }
+.streaks span:nth-child(6) { top: 92%; animation-delay: 0.2s; animation-duration: 4.2s; }
+@keyframes streak { to { transform: translateX(420%); } }
+
+/* Floating racer names */
+.floaters { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.floater {
+  position: absolute; bottom: -60px;
+  font-family: var(--display); font-weight: 800; font-style: italic; text-transform: uppercase;
+  white-space: nowrap; color: rgba(244, 244, 244, 0.55);
+  translate: -50% 0;
+  animation: float-up var(--dur, 18s) linear var(--delay, 0s) infinite;
+  will-change: transform;
+}
+@media (max-width: 760px) {
+  .floater { opacity: 0.45; font-size: 15px !important; }
+  .floater.top { font-size: 19px !important; }
+}
+.floater b { color: var(--yellow); margin-right: 6px; }
+.floater.top { color: var(--yellow); text-shadow: 0 0 18px rgba(255, 205, 0, 0.45); }
+.floater.top b { color: var(--text); }
+@keyframes float-up {
+  0% { transform: translate(0, 0); opacity: 0; }
+  8% { opacity: 1; }
+  50% { transform: translate(var(--sway, 30px), -55vh); }
+  92% { opacity: 1; }
+  100% { transform: translate(0, -115vh); opacity: 0; }
+}
+
+/* Computers set to "reduce motion" (common on school PCs) get a calmer version:
+   the logo fades in, names drift slowly, and nothing spins, flashes or streaks. */
+@media (prefers-reduced-motion: reduce) {
+  .hero-logo { animation: fade-in 1s ease-out both; }
+  .logo-ring { animation: fade-in 1s ease-out both; }
+  .logo-ring::before, .streaks span { animation: none; }
+  .streaks { display: none; }
+  .floater { animation-duration: calc(var(--dur, 18s) * 1.8); }
+}
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }

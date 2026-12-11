@@ -30,6 +30,91 @@ function racerUrl(name) {
   return `racers.html?r=${encodeURIComponent(name)}`;
 }
 
+/* ---------- Car photos ----------
+ * Each car's photo is tried in this order, moving on if one fails to load:
+ *   1. "Photo URL" in data/cars.csv (or the built-in list below)
+ *   2. "Backup Photo URL"
+ *   3. A file you upload to assets/cars/, named after the car:
+ *      "Mazda Miata NA '90" -> assets/cars/mazda-miata-na-90.jpg
+ * If none load, a checkered placeholder (or nothing) is shown.
+ */
+const CARS_URL = "data/cars.csv";
+const WM = "https://upload.wikimedia.org/wikipedia/commons/";
+// Built-in photos, so they show even if data/cars.csv is missing. data/cars.csv overrides these.
+const BUILT_IN_CARS = [
+  {
+    name: "Mazda Miata NA '90",
+    description: "130bhp, 152Nm, 1040kg, 197+ km/h - Optimal temp",
+    photo: WM + "thumb/5/53/1990_Mazda_MX-5_Miata_in_Classic_Red%2C_Front_Left%2C_05-29-2022.jpg/1280px-1990_Mazda_MX-5_Miata_in_Classic_Red%2C_Front_Left%2C_05-29-2022.jpg",
+    backup: WM + "5/53/1990_Mazda_MX-5_Miata_in_Classic_Red%2C_Front_Left%2C_05-29-2022.jpg",
+    by: "Photo: Wikimedia Commons",
+    credit: "https://commons.wikimedia.org/wiki/File:1990_Mazda_MX-5_Miata_in_Classic_Red,_Front_Left,_05-29-2022.jpg",
+  },
+  {
+    name: "Honda Civic SiR-II [EG6] '91",
+    description: "",
+    photo: WM + "thumb/b/b8/Honda_civic_eg6_sirii_1_r.jpg/1280px-Honda_civic_eg6_sirii_1_r.jpg",
+    backup: WM + "b/b8/Honda_civic_eg6_sirii_1_r.jpg",
+    by: "Photo: Wikimedia Commons",
+    credit: "https://commons.wikimedia.org/wiki/File:Honda_civic_eg6_sirii_1_r.jpg",
+  },
+];
+const CAR_PHOTOS = new Map(BUILT_IN_CARS.map((c) => [c.name.toLowerCase(), c]));
+
+async function loadCarPhotos() {
+  try {
+    const res = await fetch(CARS_URL, { cache: "no-store" });
+    if (!res.ok) return;
+    const rows = parseCSV(await res.text());
+    const head = rows[0].map((h) => h.trim().toLowerCase());
+    const get = (r, n) => (head.indexOf(n) >= 0 ? (r[head.indexOf(n)] || "").trim() : "");
+    for (const r of rows.slice(1)) {
+      const car = get(r, "car");
+      if (!car) continue;
+      const old = CAR_PHOTOS.get(car.toLowerCase()) || {};
+      const url = (u) => (/^https?:\/\//.test(u) ? u : "");
+      CAR_PHOTOS.set(car.toLowerCase(), {
+        name: car,
+        description: get(r, "description") || old.description || "",
+        photo: url(get(r, "photo url")) || old.photo || "",
+        backup: url(get(r, "backup photo url")) || old.backup || "",
+        by: get(r, "credit") || old.by || "",
+        credit: url(get(r, "credit url")) || old.credit || "",
+      });
+    }
+  } catch (e) { /* photos are optional */ }
+}
+
+function carSlug(name) {
+  return String(name).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+}
+// Called when a photo fails: try the next address, then give up.
+function nextPhoto(img) {
+  const list = JSON.parse(img.dataset.srcs || "[]");
+  if (list.length) {
+    img.dataset.srcs = JSON.stringify(list.slice(1));
+    img.src = list[0];
+    return;
+  }
+  const fig = img.closest(".car-media");
+  if (img.dataset.keep) { fig.classList.add("no-photo"); img.remove(); } else fig.remove();
+}
+// keep = true: if no photo loads, show a placeholder instead of removing it.
+// inLink = true: the photo sits inside a link, so the credit is plain text (links can't nest).
+function carPhoto(name, cls = "", keep = false, inLink = false) {
+  const slug = carSlug(name);
+  const web = CAR_PHOTOS.get(String(name).toLowerCase()) || {};
+  const srcs = [web.photo, web.backup, `assets/cars/${slug}.jpg`, `assets/cars/${slug}.png`].filter(Boolean);
+  const credit = !(web.photo && web.credit) ? ""
+    : inLink ? `<span class="photo-credit">${esc(web.by || "Photo credit")}</span>`
+    : `<a class="photo-credit" href="${esc(web.credit)}" target="_blank" rel="noopener">${esc(web.by || "Photo credit")}</a>`;
+  return `<figure class="car-media ${cls}">
+    <img src="${esc(srcs[0])}" alt="${esc(name)}" data-srcs="${esc(JSON.stringify(srcs.slice(1)))}"${keep ? ' data-keep="1"' : ""} onerror="nextPhoto(this)">
+    <figcaption>${esc(name)}</figcaption>${credit}
+  </figure>`;
+}
+
 /* ---------- CSV ---------- */
 function parseCSV(text) {
   const rows = [];
@@ -201,6 +286,7 @@ function pageLeaderboard(laps) {
     };
 
     board.innerHTML = `
+      <a href="${carUrl(state.car || ranked[0].car)}" aria-label="${esc(state.car || ranked[0].car)}" style="display:block">${carPhoto(state.car || ranked[0].car, "car-banner", false, true)}</a>
       <div class="podium">${spot(0, "p1")}${spot(1, "p2")}${spot(2, "p3")}</div>
       <div class="table-wrap"><table>
         <thead><tr><th>Pos</th><th>Racer</th><th class="num">Best lap</th><th class="num">Gap</th><th class="hide-sm">Car</th><th class="hide-sm">Preset</th><th class="hide-sm">Date</th></tr></thead>
@@ -210,7 +296,7 @@ function pageLeaderboard(laps) {
             <td><a class="racer-link" href="${racerUrl(l.racer)}">${esc(l.racer)}</a></td>
             <td class="num time-cell">${fmtTime(l.time)}</td>
             <td class="num gap">${fmtGap(l.time - lead)}</td>
-            <td class="hide-sm muted">${esc(l.car)}</td>
+            <td class="hide-sm"><a class="muted" href="${carUrl(l.car)}">${esc(l.car)}</a></td>
             <td class="hide-sm"><span class="tag">${esc(l.setting)}</span></td>
             <td class="hide-sm muted">${esc(fmtDate(l.date))}</td>
           </tr>`).join("")}</tbody>
@@ -239,13 +325,14 @@ function pageRecords(laps) {
       .map((c) => bestPerRacer(onTrack.filter((l) => l.car === c))[0])
       .sort((a, b) => a.time - b.time);
     return `<article class="card">
+      <a href="${carUrl(rec.car)}" aria-label="${esc(rec.car)}">${carPhoto(rec.car, "car-card", false, true)}</a>
       <h3>${esc(t)}</h3>
       <div class="meta">${onTrack.length} clean lap${onTrack.length === 1 ? "" : "s"} &middot; ${uniq(onTrack.map((l) => l.racer)).length} racer${uniq(onTrack.map((l) => l.racer)).length === 1 ? "" : "s"}</div>
       <div class="record-time">${fmtTime(rec.time)}</div>
       <div class="holder"><a class="racer-link" href="${racerUrl(rec.racer)}">${esc(rec.racer)}</a></div>
       <div class="meta">${esc(rec.car)} &middot; ${esc(rec.setting)} &middot; ${esc(fmtDate(rec.date))}</div>
       ${byCar.length > 1 ? `<div class="by-car">${byCar.map((l) => `<div class="by-car-row"><span>${esc(l.car)} &middot; ${esc(l.racer)}</span><span class="time-cell">${fmtTime(l.time)}</span></div>`).join("")}</div>` : ""}
-      <div style="margin-top:12px"><a href="index.html#track=${encodeURIComponent(t)}">Full leaderboard &rarr;</a></div>
+      <div style="margin-top:12px"><a href="leaderboard.html#track=${encodeURIComponent(t)}">Full leaderboard &rarr;</a></div>
     </article>`;
   });
 
@@ -328,7 +415,7 @@ function pageRacers(laps) {
     ${pbs.length ? `<div class="table-wrap"><table>
       <thead><tr><th>Track</th><th class="hide-sm">Car</th><th class="num">PB</th><th class="num">Rank</th><th class="hide-sm">Preset</th></tr></thead>
       <tbody>${pbs.map((p) => `<tr class="${p.rank <= 3 ? "pos-" + p.rank : ""}">
-        <td><a class="racer-link" href="index.html#track=${encodeURIComponent(p.track)}&car=${encodeURIComponent(p.car)}">${esc(p.track)}</a><div class="muted show-sm" style="font-size:13px">${esc(p.car)}</div></td>
+        <td><a class="racer-link" href="leaderboard.html#track=${encodeURIComponent(p.track)}&car=${encodeURIComponent(p.car)}">${esc(p.track)}</a><div class="muted show-sm" style="font-size:13px">${esc(p.car)}</div></td>
         <td class="hide-sm muted">${esc(p.car)}</td>
         <td class="num time-cell">${fmtTime(p.time)}</td>
         <td class="num"><span class="pos-badge" style="font-family:var(--display);font-weight:800;font-style:italic">P${p.rank}</span> <span class="muted">/ ${p.of}</span></td>
@@ -346,13 +433,131 @@ function pageRacers(laps) {
       </tr>`).join("")}</tbody></table></div>`;
 }
 
+/* ---------- Page: Cars ---------- */
+function carUrl(name) {
+  return `cars.html?c=${encodeURIComponent(name)}`;
+}
+function pageCars(laps) {
+  const app = $("#app");
+  const name = new URLSearchParams(location.search).get("c");
+  const clean = laps.filter((l) => l.clean);
+
+  if (!name) {
+    // Every car that has laps, plus any listed in data/cars.csv.
+    const cars = uniq([...laps.map((l) => l.car), ...[...CAR_PHOTOS.values()].map((v) => v.name)].filter(Boolean));
+    app.innerHTML = `
+      <h1 class="page-title">The <em>Garage</em></h1>
+      <p class="lede">Every car in the Bulls garage. Tap a car to see the tracks it has run and the records set in it.</p>
+      ${cars.length ? `<div class="car-grid">${cars.map((c) => {
+        const mine = clean.filter((l) => l.car === c);
+        const best = bestPerRacer(mine)[0];
+        const tracks = uniq(mine.map((l) => l.track)).length;
+        return `<a class="car-tile" href="${carUrl(c)}">
+          ${carPhoto(c, "car-thumb", true, true)}
+          <div class="car-tile-body">
+            <div class="name">${esc(c)}</div>
+            <div class="sub">${tracks} track${tracks === 1 ? "" : "s"} &middot; ${mine.length} clean lap${mine.length === 1 ? "" : "s"}</div>
+            ${best ? `<div class="sub">Fastest: <span class="time-cell" style="color:var(--yellow)">${fmtTime(best.time)}</span> &middot; ${esc(best.track)}</div>` : `<div class="sub">No laps yet</div>`}
+          </div>
+        </a>`;
+      }).join("")}</div>` : emptyState("No cars yet", "Cars show up here once laps are logged.")}`;
+    return;
+  }
+
+  document.title = `${name} · Brashear Bulls Sim Racing`;
+  const mine = clean.filter((l) => l.car === name);
+  const info = CAR_PHOTOS.get(name.toLowerCase());
+  const tracks = uniq(mine.map((l) => l.track));
+  const holders = new Map();
+
+  const trackCards = tracks.map((t) => {
+    const field = bestPerRacer(mine.filter((l) => l.track === t));
+    const rec = field[0];
+    holders.set(rec.racer, (holders.get(rec.racer) || 0) + 1);
+    return `<article class="card">
+      <h3>${esc(t)}</h3>
+      <div class="meta">${field.length} racer${field.length === 1 ? "" : "s"} in this car</div>
+      <div class="record-time">${fmtTime(rec.time)}</div>
+      <div class="holder"><a class="racer-link" href="${racerUrl(rec.racer)}">${esc(rec.racer)}</a></div>
+      <div class="meta">${esc(rec.setting)} &middot; ${esc(fmtDate(rec.date))}</div>
+      ${field.length > 1 ? `<div class="by-car">${field.slice(0, 5).map((l, i) => `
+        <div class="by-car-row"><span>P${i + 1} &middot; <a class="racer-link" href="${racerUrl(l.racer)}">${esc(l.racer)}</a></span><span class="time-cell">${fmtTime(l.time)}</span></div>`).join("")}
+        ${field.length > 5 ? `<div class="by-car-row"><span>+ ${field.length - 5} more</span><span></span></div>` : ""}</div>` : ""}
+      <div style="margin-top:12px"><a href="leaderboard.html#track=${encodeURIComponent(t)}&car=${encodeURIComponent(name)}">Full leaderboard &rarr;</a></div>
+    </article>`;
+  });
+
+  app.innerHTML = `
+    <a class="back-link" href="cars.html">&larr; All cars</a>
+    ${carPhoto(name, "car-banner no-caption", true)}
+    <h1 class="page-title" style="font-size:clamp(28px,5vw,44px)">${esc(name)}</h1>
+    ${info && info.description ? `<p class="lede">${esc(info.description)}</p>` : ""}
+    ${stats([[tracks.length, "Tracks raced"], [mine.length, "Clean laps"], [uniq(mine.map((l) => l.racer)).length, "Drivers"]])}
+    <h2 class="section-title">Records by track</h2>
+    ${trackCards.length ? `<div class="cards">${trackCards.join("")}</div>` : emptyState("No laps in this car yet", "Records appear after the first clean lap.")}`;
+}
+
+/* ---------- Page: Home (splash) ---------- */
+function pageHome(laps) {
+  const box = document.getElementById("floaters");
+  if (!box) return;
+  const clean = laps.filter((l) => l.clean);
+  // Each racer's best finish across every track + car ranking.
+  const best = new Map();
+  const combos = new Set(clean.map((l) => l.track + "\u0000" + l.car));
+  for (const k of combos) {
+    const [t, c] = k.split("\u0000");
+    bestPerRacer(clean.filter((l) => l.track === t && l.car === c)).forEach((l, i) => {
+      const cur = best.get(l.racer);
+      if (!cur || i + 1 < cur) best.set(l.racer, i + 1);
+    });
+  }
+  const top = [...best.entries()].filter(([, pos]) => pos <= 10).sort((a, b) => a[1] - b[1]).slice(0, 18);
+  if (!top.length) return;
+
+  // Repeat names so the screen stays busy, then scatter them.
+  // Each name gets a side (left/right band on wide screens) and a spot within it.
+  const count = Math.max(14, top.length);
+  const lanes = Array.from({ length: count }, (_, i) => ({ side: i % 2 ? "R" : "L", t: ((Math.floor(i / 2) + 0.5) / Math.ceil(count / 2)) }));
+  lanes.forEach((l) => (l.t = Math.random()));
+  box.innerHTML = lanes.map((x, i) => {
+    const [name, pos] = top[i % top.length];
+    const size = pos === 1 ? 30 : pos <= 3 ? 25 : 19 + Math.random() * 3;
+    // Names on the same side share one speed and are spaced evenly in time,
+    // so they never pile up on top of each other.
+    const perSide = Math.ceil(count / 2);
+    const k = Math.floor(i / 2);
+    const dur = 22;
+
+    return `<div class="floater${pos <= 3 ? " top" : ""}" data-side="${x.side}" data-t="${x.t.toFixed(3)}" style="font-size:${size.toFixed(0)}px;--dur:${dur}s;--delay:${(-(k / perSide + (x.side === "R" ? 0.5 / perSide : 0)) * dur).toFixed(2)}s;--sway:${(Math.random() * 60 - 30).toFixed(0)}px"><b>P${pos}</b>${esc(name)}</div>`;
+  }).join("");
+
+  // Keep every name fully on screen, and on wide screens inside its side band
+  // so the logo, title and buttons in the middle stay clear.
+  const place = () => {
+    const w = box.clientWidth;
+    const wide = w > 760;
+    box.querySelectorAll(".floater").forEach((el) => {
+      const half = el.offsetWidth / 2 + 34; // room for the sway
+      let lo = 8, hi = w - 8;
+      if (wide) [lo, hi] = el.dataset.side === "L" ? [8, w * 0.31] : [w * 0.69, w - 8];
+      const room = hi - lo - 2 * half;
+      const px = room > 0 ? lo + half + +el.dataset.t * room : (lo + hi) / 2;
+      el.style.left = px + "px";
+    });
+  };
+  place();
+  addEventListener("resize", place);
+  document.fonts && document.fonts.ready.then(place);
+}
+
 /* ---------- Boot ---------- */
 (async function () {
   const page = document.body.dataset.page;
   try {
-    const laps = await loadLaps();
-    renderFooter(laps);
-    ({ leaderboard: pageLeaderboard, records: pageRecords, racers: pageRacers })[page](laps);
+    const [laps] = await Promise.all([loadLaps(), loadCarPhotos()]);
+    if (document.getElementById("footer")) renderFooter(laps);
+    ({ leaderboard: pageLeaderboard, records: pageRecords, racers: pageRacers, cars: pageCars, home: pageHome })[page](laps);
   } catch (err) {
     console.error(err);
     showError(err);
