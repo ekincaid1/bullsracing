@@ -351,7 +351,7 @@ function pageHome(laps) {
     `<span class="p">P${r.pos}</span><span class="n">${esc(r.name)}</span><span class="t">${fmtTime(r.time)}</span>`;
   const style = (r) => {
     // Better finish = faster car, bigger tag, longer trail.
-    const dur = 5 + (r.pos - 1) * 0.5 + Math.random() * 1.2;
+    const dur = 15 + (r.pos - 1) * 1.2 + Math.random() * 3;
     const fs = r.pos === 1 ? 24 : r.pos <= 3 ? 21 : 17;
     const trail = r.pos === 1 ? 260 : r.pos <= 3 ? 190 : 120;
     return { dur, fs, trail };
@@ -376,7 +376,7 @@ function pageHome(laps) {
     };
     load();
     // Stagger the start so lanes don't launch together.
-    chip.style.setProperty("--delay", (-Math.random() * 6).toFixed(2) + "s");
+    chip.style.setProperty("--delay", (-Math.random() * 18).toFixed(2) + "s");
     // Next racer in this lane takes over each lap (while the tag is off-screen).
     chip.addEventListener("animationiteration", load);
     lane.appendChild(chip);
